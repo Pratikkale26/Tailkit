@@ -1,0 +1,117 @@
+import { WSOL_MINT, type TokenAccount } from "./solana";
+
+export type Kind = "empty" | "dust" | "unpriced" | "wsol" | "valuable" | "nft" | "blocked";
+export type Action = "close" | "burn" | "sell" | "unwrap" | "skip";
+
+export type Pricing = { symbol: string; name: string; image?: string; priceUsd: number | null; valueUsd: number | null; reserveUsd: number | null };
+
+export type Row = TokenAccount & {
+  symbol: string;
+  name: string;
+  image?: string;
+  priceUsd: number | null;
+  valueUsd: number | null;
+  reserveUsd: number | null;
+  kind: Kind;
+  reason: string;
+  canBurn: boolean;
+  canSell: boolean;
+  defaultAction: Action;
+};
+
+/** Never burn anything worth more than this, whatever the user's threshold. */
+export const BURN_HARD_CAP_USD = 5;
+/** A token with this much liquidity is a real market: sell it, don't burn it. */
+export const LIQUID_RESERVE_USD = 10_000;
+/** Minimum pool liquidity before we offer a swap. */
+export const SELLABLE_RESERVE_USD = 1_000;
+
+export const KIND_LABEL: Record<Kind, string> = {
+  empty: "Empty",
+  dust: "Dust",
+  unpriced: "No price",
+  wsol: "Wrapped SOL",
+  valuable: "Has value",
+  nft: "NFT",
+  blocked: "Can't close",
+};
+
+export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: number): Row {
+  const base = {
+    ...acct,
+    symbol: p?.symbol ?? acct.mint.slice(0, 4) + "…",
+    name: p?.name ?? "Unknown token",
+    image: p?.image,
+    priceUsd: p?.priceUsd ?? null,
+    valueUsd: p?.valueUsd ?? null,
+    reserveUsd: p?.reserveUsd ?? null,
+    canBurn: false,
+    canSell: false,
+  };
+  const empty = acct.amountRaw === BigInt(0);
+
+  if (acct.frozen) return { ...base, kind: "blocked", reason: "Frozen by the token's issuer, so it can't be closed.", defaultAction: "skip" };
+  if (acct.blockingExtensions.length)
+    return { ...base, kind: "blocked", reason: `Uses token extensions we don't close automatically (${acct.blockingExtensions.join(", ")}).`, defaultAction: "skip" };
+  if (acct.withheldFees > BigInt(0)) return { ...base, kind: "blocked", reason: "Holds withheld transfer fees that the issuer must collect first.", defaultAction: "skip" };
+
+  if (acct.mint === WSOL_MINT && !empty)
+    return { ...base, symbol: "wSOL", name: "Wrapped SOL", kind: "wsol", reason: "Closing unwraps it: the wrapped SOL and the rent both return to your wallet.", defaultAction: "unwrap" };
+  if (empty) return { ...base, kind: "empty", reason: "Zero balance. Closing it returns the rent deposit.", defaultAction: "close" };
+
+  if (acct.decimals === 0 && acct.amountRaw <= BigInt(1) && p?.priceUsd == null)
+    return { ...base, kind: "nft", reason: "Looks like an NFT. Left alone: burning NFTs needs a different tool.", defaultAction: "skip" };
+
+  if (base.valueUsd == null) {
+    return { ...base, kind: "unpriced", canBurn: true, reason: "Coingecko has no price for this token. It's usually worthless, but check before burning.", defaultAction: "burn" };
+  }
+
+  const reserve = base.reserveUsd ?? 0;
+  const canSell = reserve >= SELLABLE_RESERVE_USD && base.valueUsd > 0;
+  const canBurn = base.valueUsd <= BURN_HARD_CAP_USD && reserve < LIQUID_RESERVE_USD;
+
+  if (base.valueUsd > dustUsd)
+    return { ...base, kind: "valuable", reason: `Worth more than your $${dustUsd} dust limit, so it's protected.`, defaultAction: "skip" };
+
+  return {
+    ...base,
+    kind: "dust",
+    canBurn,
+    canSell,
+    reason: canSell
+      ? "Tiny balance with a live market. Selling turns it into SOL and records the loss; then the account is closed."
+      : "Tiny balance with no real market. Burning destroys it and closes the account.",
+    defaultAction: canSell ? "sell" : canBurn ? "burn" : "skip",
+  };
+}
+
+export function allowedActions(r: Row): Action[] {
+  switch (r.kind) {
+    case "empty":
+      return ["close", "skip"];
+    case "wsol":
+      return ["unwrap", "skip"];
+    case "dust":
+    case "unpriced":
+      return [...(r.canSell ? (["sell"] as const) : []), ...(r.canBurn ? (["burn"] as const) : []), "skip"];
+    default:
+      return ["skip"];
+  }
+}
+
+/** Last line of defence, run on every row right before instructions are built. */
+export function assertSafe(r: Row, a: Action) {
+  if (a === "skip") return;
+  if (!allowedActions(r).includes(a)) throw new Error(`Refusing to ${a} ${r.symbol}: not allowed for ${KIND_LABEL[r.kind]} accounts`);
+  if (a === "close" && r.amountRaw !== BigInt(0)) throw new Error(`Refusing to close ${r.symbol}: balance is not zero`);
+  if (a === "burn") {
+    if (r.valueUsd != null && r.valueUsd > BURN_HARD_CAP_USD) throw new Error(`Refusing to burn ${r.symbol}: worth more than $${BURN_HARD_CAP_USD}`);
+    if ((r.reserveUsd ?? 0) >= LIQUID_RESERVE_USD) throw new Error(`Refusing to burn ${r.symbol}: it has a real market, sell it instead`);
+  }
+  if (a === "unwrap" && r.mint !== "So11111111111111111111111111111111111111112") throw new Error("Only wrapped SOL can be unwrapped");
+}
+
+/** SOL that comes back to the wallet for this row (rent, plus wrapped SOL when unwrapping). */
+export function lamportsBack(r: Row, a: Action) {
+  return a === "skip" ? 0 : r.lamports;
+}

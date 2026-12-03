@@ -1,0 +1,142 @@
+"use client";
+
+import { useState } from "react";
+import { PublicKey } from "@solana/web3.js";
+import { useConnection, useWallet } from "@solana/wallet-adapter-react";
+import { WalletInput } from "@/components/WalletInput";
+import { WalletButton } from "@/components/WalletButton";
+import { ErrorState, LoadingRows, Notice } from "@/components/ui";
+import { useFetch, useQueryState } from "@/lib/hooks";
+import { cg, isSolAddress, num } from "@/lib/cg";
+import { getTokenAccounts, type TokenAccount } from "@/lib/solana";
+import { getHoldings, pricingMap } from "@/lib/wallet-data";
+import { getTokensMeta, type TokenMeta } from "@/lib/onchain";
+import type { Pricing } from "@/lib/cleanup";
+import { CleanupView } from "./CleanupView";
+
+export type ScanResult = {
+  accounts: TokenAccount[];
+  pricing: Map<string, Pricing> | null;
+  pricingTruncated: boolean;
+  solUsd: number | null;
+  scannedAt: number;
+};
+
+async function scan(connection: ReturnType<typeof useConnection>["connection"], address: string): Promise<ScanResult> {
+  const [accounts, holdings, price] = await Promise.allSettled([
+    getTokenAccounts(connection, new PublicKey(address)),
+    getHoldings(address, 10),
+    cg<{ solana?: { usd?: number } }>("simple/price", { ids: "solana", vs_currencies: "usd" }),
+  ]);
+  if (accounts.status === "rejected") throw new Error(`Couldn't read token accounts from Solana: ${accounts.reason instanceof Error ? accounts.reason.message : accounts.reason}`);
+  // Names, logos, and a second price source for tokens the balances endpoint doesn't cover.
+  const meta = await getTokensMeta(accounts.value.map((a) => a.mint)).catch(() => new Map<string, TokenMeta>());
+  const pricing = holdings.status === "fulfilled" ? mergePricing(pricingMap(holdings.value.holdings), meta, accounts.value) : null;
+  return {
+    accounts: accounts.value,
+    pricing,
+    pricingTruncated: holdings.status === "fulfilled" && holdings.value.truncated,
+    solUsd: price.status === "fulfilled" ? num(price.value.solana?.usd) || null : null,
+    scannedAt: Date.now(),
+  };
+}
+
+function mergePricing(base: Map<string, Pricing>, meta: Map<string, TokenMeta>, accounts: TokenAccount[]) {
+  const out = new Map(base);
+  for (const a of accounts) {
+    const m = meta.get(a.mint);
+    if (!m) continue;
+    const existing = out.get(a.mint);
+    if (existing) out.set(a.mint, { ...existing, image: existing.image ?? m.image, name: existing.name === "Unknown" ? m.name : existing.name });
+    else
+      out.set(a.mint, {
+        symbol: m.symbol,
+        name: m.name,
+        image: m.image,
+        priceUsd: m.priceUsd,
+        valueUsd: m.priceUsd == null ? null : m.priceUsd * a.uiAmount,
+        reserveUsd: m.liquidityUsd,
+      });
+  }
+  return out;
+}
+
+export default function WalletCleanup() {
+  const { connection } = useConnection();
+  const { publicKey } = useWallet();
+  const [param, setParam] = useQueryState("wallet");
+  const [nonce, setNonce] = useState(0);
+  const mine = publicKey?.toBase58();
+  const address = param || mine || "";
+  const valid = isSolAddress(address);
+  const key = valid ? `${address}#${nonce}` : null;
+  const { data, error, loading, retry } = useFetch(key, () => scan(connection, address));
+  const canAct = !!mine && mine === address;
+
+  return (
+    <div className="flex flex-col gap-6">
+      {!address && (
+        <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-6">
+          <div className="flex flex-col gap-1">
+            <p className="font-medium">Connect the wallet you want to clean, or paste any address to see how much SOL it could recover.</p>
+            <p className="text-sm text-ink-3">Scanning is read-only. Nothing happens until you review and approve it in your wallet.</p>
+          </div>
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
+            <WalletButton size="md" />
+            <div className="flex-1">
+              <WalletInput value="" onSubmit={setParam} cta="Preview" />
+            </div>
+          </div>
+          <HowItWorks />
+        </div>
+      )}
+
+      {address && (
+        <div className="flex flex-wrap items-center gap-2 text-sm">
+          <span className="text-ink-3">Wallet</span>
+          <span className="num rounded bg-sunken px-2 py-0.5">{address}</span>
+          {param && (
+            <button className="text-ink-3 underline underline-offset-2 hover:text-ink" onClick={() => setParam("")}>
+              {mine ? "Use my wallet" : "Change"}
+            </button>
+          )}
+        </div>
+      )}
+
+      {address && !valid && <ErrorState title="That isn't a Solana address" />}
+      {valid && !canAct && (
+        <Notice tone="neutral">
+          Preview mode: you can see what this wallet could recover. {mine ? "Switch to this wallet in your wallet app" : "Connect this wallet"} to clean it.
+        </Notice>
+      )}
+      {loading && (
+        <div className="flex flex-col gap-3">
+          <p className="text-sm text-ink-3">Reading every token account and pricing each token…</p>
+          <LoadingRows rows={6} />
+        </div>
+      )}
+      {error && <ErrorState title="Scan failed" message={error} onRetry={retry} />}
+      {data && <CleanupView key={key!} address={address} scan={data} canAct={canAct} onRescan={() => setNonce((n) => n + 1)} />}
+    </div>
+  );
+}
+
+function HowItWorks() {
+  return (
+    <ol className="grid gap-3 border-t border-line pt-5 text-sm sm:grid-cols-3">
+      {[
+        ["Scan", "Every token account is listed and priced with Coingecko data. Empty accounts are selected for you."],
+        ["Choose", "Pick exactly which to close, burn or sell. Anything worth more than your limit is locked."],
+        ["Approve", "Each transaction is simulated first. Your wallet shows what it signs, and SOL comes back right away."],
+      ].map(([t, d], i) => (
+        <li key={t} className="flex gap-3">
+          <span className="num flex size-6 shrink-0 items-center justify-center rounded-full bg-sunken text-[12px] font-semibold">{i + 1}</span>
+          <div>
+            <p className="font-medium">{t}</p>
+            <p className="text-ink-3">{d}</p>
+          </div>
+        </li>
+      ))}
+    </ol>
+  );
+}

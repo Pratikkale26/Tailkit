@@ -9,6 +9,7 @@ const loading = () => <LoadingRows rows={3} />;
 // Each tool is its own chunk, loaded only on its page.
 const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "token-check": dynamic(() => import("./token-check/Tool"), { loading }),
+  "wallet-cleanup": dynamic(() => import("./wallet-cleanup/Tool"), { loading }),
 };
 
 export function ToolLoader({ slug }: { slug: string }) {
