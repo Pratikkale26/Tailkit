@@ -5,7 +5,7 @@ import { fmt, toBaseUnits, tokenAmount, transferUrl, verifyTransfer } from "@/li
 import { toRaw } from "@/lib/amount";
 import { csvCell } from "@/tools/wallet-xray/loss-export";
 
-const ME = "2aoYF92ZwYoi13GYyNbEXo5TWSbUkVReASRpWDXnYsdc";
+const ME = "BPWVhp815SKbZZzvpaqr6ssWGDp5bBysKp8xmED3wfhe";
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
 describe("Solana Pay URL", () => {
