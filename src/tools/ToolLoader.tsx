@@ -12,6 +12,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "wallet-cleanup": dynamic(() => import("./wallet-cleanup/Tool"), { loading }),
   "wallet-xray": dynamic(() => import("./wallet-xray/Tool"), { loading }),
   converter: dynamic(() => import("./converter/Tool"), { loading }),
+  "if-i-had-bought": dynamic(() => import("./if-i-had-bought/Tool"), { loading }),
 };
 
 export function ToolLoader({ slug }: { slug: string }) {

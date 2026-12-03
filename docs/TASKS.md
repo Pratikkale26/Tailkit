@@ -11,7 +11,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 
 ## Tools (each: all states, customisable options, shareable URL state)
 - [x] T5 Currency Converter
-- [ ] T6 If I Had Bought…
+- [x] T6 If I Had Bought…
 - [ ] T7 Impermanent Loss Calculator
 - [x] T8 Token Safety Check ★
 - [ ] T9 Can I Sell? (exit liquidity)
