@@ -51,7 +51,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
   const rows = useMemo(() => {
     const pricingFailed = scan.pricing === null;
     return scan.accounts.map((a) => {
-      const r = classify(a, scan.pricing?.get(a.mint), Number(dustUsd));
+      const r = classify(a, scan.pricing?.get(a.mint), Number(dustUsd), scan.sales.get(a.pubkey), scan.solUsd);
       if (pricingFailed && a.amountRaw > BigInt(0) && r.kind !== "wsol" && r.kind !== "blocked")
         return { ...r, kind: "valuable" as Kind, canBurn: false, canSell: false, defaultAction: "skip" as Action, reason: "Prices couldn't be loaded, so accounts holding tokens are protected. Try scanning again." };
       if (protectedMints.has(a.mint) && r.kind !== "blocked") return { ...r, kind: "valuable" as Kind, canBurn: false, canSell: false, defaultAction: "skip" as Action, reason: "You protected this token." };

@@ -11,7 +11,9 @@ import { cg, isSolAddress, num } from "@/lib/cg";
 import { getTokenAccounts, type TokenAccount } from "@/lib/solana";
 import { getHoldings, pricingMap } from "@/lib/wallet-data";
 import { getTokensMeta, type TokenMeta } from "@/lib/onchain";
-import type { Pricing } from "@/lib/cleanup";
+import { BURN_HARD_CAP_USD, type Pricing, type SaleQuote } from "@/lib/cleanup";
+import { getQuote } from "@/lib/jupiter";
+import { mapLimit } from "@/lib/async";
 import { CleanupView } from "./CleanupView";
 
 export type ScanResult = {
@@ -19,8 +21,30 @@ export type ScanResult = {
   pricing: Map<string, Pricing> | null;
   pricingTruncated: boolean;
   solUsd: number | null;
+  /** Live sell quotes (into SOL) for small balances, keyed by token account. */
+  sales: Map<string, SaleQuote>;
   scannedAt: number;
 };
+
+const WSOL = "So11111111111111111111111111111111111111112";
+const MAX_QUOTES = 60;
+
+/** Quote every small, non-empty balance into SOL: proof of whether it can really be sold. */
+async function quoteSales(accounts: TokenAccount[], pricing: Map<string, Pricing> | null) {
+  const candidates = accounts
+    .filter((a) => a.amountRaw > BigInt(0) && a.mint !== WSOL && !a.frozen && !a.blockingExtensions.length && !(a.decimals === 0 && a.amountRaw <= BigInt(1)))
+    .filter((a) => {
+      const v = pricing?.get(a.mint)?.valueUsd;
+      return v == null || v <= BURN_HARD_CAP_USD;
+    })
+    .slice(0, MAX_QUOTES);
+  const results = await mapLimit(candidates, 4, (a) => getQuote(a.mint, a.amountRaw, { slippageBps: 300 }));
+  const sales = new Map<string, SaleQuote>();
+  results.forEach((r, i) =>
+    sales.set(candidates[i].pubkey, r.status === "fulfilled" ? { ok: true, lamports: Number(r.value.outAmount) } : { ok: false, error: r.reason instanceof Error ? r.reason.message : String(r.reason) }),
+  );
+  return sales;
+}
 
 async function scan(connection: ReturnType<typeof useConnection>["connection"], address: string): Promise<ScanResult> {
   const [accounts, holdings, price] = await Promise.allSettled([
@@ -32,7 +56,9 @@ async function scan(connection: ReturnType<typeof useConnection>["connection"], 
   // Names, logos, and a second price source for tokens the balances endpoint doesn't cover.
   const meta = await getTokensMeta(accounts.value.map((a) => a.mint)).catch(() => new Map<string, TokenMeta>());
   const pricing = holdings.status === "fulfilled" ? mergePricing(pricingMap(holdings.value.holdings), meta, accounts.value) : null;
+  const sales = await quoteSales(accounts.value, pricing).catch(() => new Map<string, SaleQuote>());
   return {
+    sales,
     accounts: accounts.value,
     pricing,
     pricingTruncated: holdings.status === "fulfilled" && holdings.value.truncated,
@@ -111,7 +137,7 @@ export default function WalletCleanup() {
       )}
       {loading && (
         <div className="flex flex-col gap-3">
-          <p className="text-sm text-ink-3">Reading every token account and pricing each token…</p>
+          <p className="text-sm text-ink-3">Reading every token account, pricing each token and getting live sell quotes for small balances…</p>
           <LoadingRows rows={6} />
         </div>
       )}

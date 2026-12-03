@@ -25,6 +25,11 @@ export const BURN_HARD_CAP_USD = 5;
 export const LIQUID_RESERVE_USD = 10_000;
 /** Minimum pool liquidity before we offer a swap. */
 export const SELLABLE_RESERVE_USD = 1_000;
+/** A sale must return more than this to be worth its transaction fees. */
+export const MIN_SALE_LAMPORTS = 20_000;
+
+/** A live Jupiter quote for selling the account's whole balance into SOL. */
+export type SaleQuote = { ok: true; lamports: number } | { ok: false; error: string };
 
 export const KIND_LABEL: Record<Kind, string> = {
   empty: "Empty",
@@ -36,7 +41,7 @@ export const KIND_LABEL: Record<Kind, string> = {
   blocked: "Can't close",
 };
 
-export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: number): Row {
+export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: number, sale?: SaleQuote, solUsd?: number | null): Row {
   const base = {
     ...acct,
     symbol: p?.symbol ?? acct.mint.slice(0, 4) + "…",
@@ -62,13 +67,28 @@ export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: nu
   if (acct.decimals === 0 && acct.amountRaw <= BigInt(1) && p?.priceUsd == null)
     return { ...base, kind: "nft", reason: "Looks like an NFT. Left alone: burning NFTs needs a different tool.", defaultAction: "skip" };
 
+  const saleOk = !!sale && sale.ok && sale.lamports >= MIN_SALE_LAMPORTS;
+  const saleSol = sale && sale.ok ? sale.lamports / 1e9 : 0;
+
   if (base.valueUsd == null) {
-    return { ...base, kind: "unpriced", canBurn: true, reason: "Coingecko has no price for this token. It's usually worthless, but check before burning.", defaultAction: "burn" };
+    // No Coingecko price, but a live quote can still prove it's worth something.
+    if (saleOk && solUsd) {
+      base.valueUsd = saleSol * solUsd;
+    } else {
+      return {
+        ...base,
+        kind: "unpriced",
+        canBurn: true,
+        reason: sale && !sale.ok ? "No price and no route to sell it: almost certainly worthless." : "Coingecko has no price for this token. It's usually worthless, but check before burning.",
+        defaultAction: "burn",
+      };
+    }
   }
 
   const reserve = base.reserveUsd ?? 0;
-  const canSell = reserve >= SELLABLE_RESERVE_USD && base.valueUsd > 0;
-  const canBurn = base.valueUsd <= BURN_HARD_CAP_USD && reserve < LIQUID_RESERVE_USD;
+  // A measured quote beats reported liquidity, which can be overstated.
+  const canSell = sale ? saleOk : reserve >= SELLABLE_RESERVE_USD && base.valueUsd > 0;
+  const canBurn = base.valueUsd <= BURN_HARD_CAP_USD && (sale ? !saleOk || reserve < LIQUID_RESERVE_USD : reserve < LIQUID_RESERVE_USD);
 
   if (base.valueUsd > dustUsd)
     return { ...base, kind: "valuable", reason: `Worth more than your $${dustUsd} dust limit, so it's protected.`, defaultAction: "skip" };
@@ -79,8 +99,12 @@ export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: nu
     canBurn,
     canSell,
     reason: canSell
-      ? "Tiny balance with a live market. Selling turns it into SOL and records the loss; then the account is closed."
-      : "Tiny balance with no real market. Burning destroys it and closes the account.",
+      ? `Tiny balance with a live market${saleOk ? `: sells for about ${saleSol.toFixed(6)} SOL right now` : ""}. Selling turns it into SOL and records the loss; then the account is closed.`
+      : sale && sale.ok
+        ? "A sale would return less than the transaction fee, so burning is the cheaper way to close it."
+        : sale
+          ? "No route to sell it right now. Burning destroys it and closes the account."
+          : "Tiny balance with no real market. Burning destroys it and closes the account.",
     defaultAction: canSell ? "sell" : canBurn ? "burn" : "skip",
   };
 }
