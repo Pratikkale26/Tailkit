@@ -19,7 +19,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T11 Wallet X-Ray + Loss Report ★ — holdings, PnL, graveyard, PDF + CSV export
 - [x] T12 New Pools Radar
 - [x] T13 Tokenized Stocks vs Real
-- [ ] T14 Payment Request (Solana Pay)
+- [x] T14 Payment Request (Solana Pay)
 
 ## Production
 - [ ] T15 Per-IP rate limit on proxy, SEO metadata + sitemap, OG image
@@ -35,6 +35,9 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [ ] T23 End-to-end Cleanup on a real throwaway wallet (needs wallet from Pratik)
 - [ ] T24 Verification log: record proof (command / screenshot / tx) for every tool in docs/VERIFICATION.md
 
+- [ ] T25 Live Solana Pay test: pay a 0.01 USDC request from a real wallet and watch it confirm (needs Pratik's phone wallet)
+
 ## Known facts (verified)
+- Mainnet has version-1 transactions: getTransaction must pass maxSupportedTransactionVersion: 1 or the RPC rejects them (verified on real wallet history)
 - Coingecko megafilter `checks=no_honeypot` returns 0 results on Solana → mint/freeze checked on-chain instead
 - Coingecko token `total_reserve_in_usd` and `top_pools` include fake-priced pools (SOL shows $16B) → `isSuspiciousPool`
