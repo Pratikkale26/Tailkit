@@ -4,7 +4,7 @@ Free Solana tools that each do one job, properly. No sign-up. Paste any address 
 
 Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, pool, holder, wallet balance and P&L figure comes live from the **Coingecko API**.
 
-![Home](docs/screenshots/home.png)
+![Home](.github/screenshots/home.png)
 
 ## The tools
 
@@ -23,9 +23,9 @@ Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, poo
 
 | | |
 | --- | --- |
-| ![Token Safety Check](docs/screenshots/token-check.png) | ![Can I Sell?](docs/screenshots/can-i-sell.png) |
-| ![If I Had Bought](docs/screenshots/if-i-had-bought.png) | ![Payment Request](docs/screenshots/payment-request.png) |
-| ![Tokenized Stocks](docs/screenshots/tokenized-stocks.png) | ![New Pools Radar](docs/screenshots/new-pools.png) |
+| ![Token Safety Check](.github/screenshots/token-check.png) | ![Can I Sell?](.github/screenshots/can-i-sell.png) |
+| ![If I Had Bought](.github/screenshots/if-i-had-bought.png) | ![Payment Request](.github/screenshots/payment-request.png) |
+| ![Tokenized Stocks](.github/screenshots/tokenized-stocks.png) | ![New Pools Radar](.github/screenshots/new-pools.png) |
 
 ## Measured, not guessed
 
@@ -85,7 +85,7 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Verification
 
-Claims in this project are checked against mainnet. See [docs/VERIFICATION.md](docs/VERIFICATION.md) for what was tested, how, and the results.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 65 unit tests and CI on every push.
 
 ## Known limits
 
