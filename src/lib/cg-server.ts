@@ -21,6 +21,7 @@ const ROUTES: { re: RegExp; ttl: number }[] = [
   { re: new RegExp(`^onchain/networks/solana/pools/${ADDR}$`), ttl: 60 },
   { re: new RegExp(`^onchain/networks/solana/pools/${ADDR}/ohlcv/(day|hour|minute)$`), ttl: 300 },
   { re: /^onchain\/pools\/megafilter$/, ttl: 60 },
+  { re: /^onchain\/search\/pools$/, ttl: 300 },
   { re: new RegExp(`^onchain/wallets/${ADDR}/(balances|pnl)$`), ttl: 60 },
   { re: /^rwas(\/[a-z0-9-]+)*$/, ttl: 300 },
 ];

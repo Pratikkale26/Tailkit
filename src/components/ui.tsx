@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
-import { AlertTriangle, ChevronDown, Code2, Inbox, Loader2, RotateCw } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Code2, Copy, Inbox, Link2, Loader2, RotateCw } from "lucide-react";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -299,5 +299,58 @@ export function Sparkline({ values, className, height = 40 }: { values: number[]
     <svg viewBox={`0 0 ${w} ${height}`} preserveAspectRatio="none" className={cx("w-full", className)} style={{ height }} aria-hidden>
       <polyline points={pts} fill="none" stroke={up ? "var(--accent)" : "var(--danger)"} strokeWidth="1.5" vectorEffect="non-scaling-stroke" />
     </svg>
+  );
+}
+
+export function CopyButton({ text, label = "Copy", className }: { text: string; label?: string; className?: string }) {
+  const [done, setDone] = useState(false);
+  return (
+    <button
+      type="button"
+      onClick={async () => {
+        try {
+          await navigator.clipboard.writeText(text);
+          setDone(true);
+          setTimeout(() => setDone(false), 1200);
+        } catch {}
+      }}
+      className={cx("inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[12px] text-ink-3 hover:bg-sunken hover:text-ink", className)}
+      aria-label={label}
+    >
+      {done ? <Check className="size-3.5 text-accent" aria-hidden /> : <Copy className="size-3.5" aria-hidden />}
+      {done ? "Copied" : label}
+    </button>
+  );
+}
+
+export function ShareButton() {
+  const [done, setDone] = useState(false);
+  return (
+    <Button
+      size="sm"
+      onClick={async () => {
+        const url = window.location.href;
+        try {
+          if (navigator.share && matchMedia("(pointer: coarse)").matches) await navigator.share({ url });
+          else {
+            await navigator.clipboard.writeText(url);
+            setDone(true);
+            setTimeout(() => setDone(false), 1500);
+          }
+        } catch {}
+      }}
+    >
+      {done ? <Check className="size-4 text-accent" aria-hidden /> : <Link2 className="size-4" aria-hidden />}
+      {done ? "Link copied" : "Share result"}
+    </Button>
+  );
+}
+
+export function ExternalLink({ href, children, className }: { href: string; children: ReactNode; className?: string }) {
+  return (
+    <a href={href} target="_blank" rel="noopener noreferrer" className={cx("inline-flex items-center gap-1 text-ink-2 underline decoration-line-strong underline-offset-2 hover:text-ink", className)}>
+      {children}
+      <ArrowUpRight className="size-3" aria-hidden />
+    </a>
   );
 }
