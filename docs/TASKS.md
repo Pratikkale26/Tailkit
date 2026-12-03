@@ -44,6 +44,8 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [ ] T30 Before submitting: make the GitHub repo public and add a LICENSE (repo is PRIVATE today, so the header GitHub link 404s for visitors; home page doesn't claim "open source" until then)
 
 ## Known facts (verified)
+- Lockfile must be generated with npm 10 (`npx npm@10 install --package-lock-only`): npm 11's lock fails `npm ci` on Node 22/npm 10 (utf-8-validate). CI green on GitHub 3 Dec
+- Jupiter quote errors: only errorCode TOKEN_NOT_TRADABLE / NO_ROUTES_FOUND mean "unsellable"; any other failure proves nothing
 - A fresh clone needs `next typegen` before `tsc` (PageProps/RouteContext are generated globals); CI steps verified in a clean clone with no keys
 - Jupiter lite-api: 80 quotes in 4s from one IP all returned 200 (3 Dec); retry with backoff on 429 anyway
 - A pool flagged as overstated ($2B reported) still absorbed a $50k sale at 2.3% loss; $500k found no route → reserves overstate, measured quotes tell the truth
