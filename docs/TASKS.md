@@ -22,7 +22,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T14 Payment Request (Solana Pay)
 
 ## Production
-- [ ] T15 Per-IP rate limit on proxy, SEO metadata + sitemap, OG image
+- [x] T15 Per-IP rate limit on proxy, SEO metadata + sitemap, OG image
 - [x] T16 Unit tests (maths, classification, safety guards) + GitHub Actions CI
 - [ ] T17 README (setup, Coingecko usage, Solana usage, screenshots)
 

@@ -3,14 +3,14 @@ import { Geist, Geist_Mono } from "next/font/google";
 import { Providers } from "@/components/Providers";
 import { Shell } from "@/components/Shell";
 import "./globals.css";
+import { SITE_URL } from "@/lib/site";
 
 const geistSans = Geist({ variable: "--font-geist-sans", subsets: ["latin"] });
 const geistMono = Geist_Mono({ variable: "--font-geist-mono", subsets: ["latin"] });
 
-const SITE = process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000";
 
 export const metadata: Metadata = {
-  metadataBase: new URL(SITE),
+  metadataBase: new URL(SITE_URL),
   title: { default: "Tailkit: free Solana tools that do one job well", template: "%s · Tailkit" },
   description:
     "Get SOL back from empty token accounts, check a token before you buy, export a tax loss report, convert any token to your currency and more. Free, no sign-up. Powered by Coingecko API.",
