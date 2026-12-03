@@ -13,6 +13,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "wallet-xray": dynamic(() => import("./wallet-xray/Tool"), { loading }),
   converter: dynamic(() => import("./converter/Tool"), { loading }),
   "if-i-had-bought": dynamic(() => import("./if-i-had-bought/Tool"), { loading }),
+  "impermanent-loss": dynamic(() => import("./impermanent-loss/Tool"), { loading }),
 };
 
 export function ToolLoader({ slug }: { slug: string }) {

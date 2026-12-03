@@ -12,7 +12,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 ## Tools (each: all states, customisable options, shareable URL state)
 - [x] T5 Currency Converter
 - [x] T6 If I Had Bought…
-- [ ] T7 Impermanent Loss Calculator
+- [x] T7 Impermanent Loss Calculator
 - [x] T8 Token Safety Check ★
 - [ ] T9 Can I Sell? (exit liquidity)
 - [x] T10 Wallet Cleanup ★ — scan, classify, per-row selection, filters, burn/close/sell, batching, simulation, receipts
