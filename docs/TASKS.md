@@ -24,7 +24,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 ## Production
 - [x] T15 Per-IP rate limit on proxy, SEO metadata + sitemap, OG image
 - [x] T16 Unit tests (maths, classification, safety guards) + GitHub Actions CI
-- [ ] T17 README (setup, Coingecko usage, Solana usage, screenshots)
+- [x] T17 README (setup, Coingecko usage, Solana usage, screenshots)
 
 ## Found while building (added as discovered)
 - [x] T18 Token Check: real exit test (one Jupiter sell quote) — catches unsellable tokens better than reported liquidity
@@ -32,10 +32,10 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [~] T20 Loss report: per-tax-year realised view from wallet trades (Coingecko PnL is all-time) — DEFERRED: Coingecko wallet PnL is all-time only (verified 3 Dec: from/days/start_time/period/duration/timeframe all ignored). Needs our own swap-history parser + FIFO with historical prices; too risky to rush for tax numbers. The report already says "all-time".
 - [x] T21 Mobile pass on wide tables (cleanup, x-ray, radar, can-i-sell)
 - [x] T22 Home page: real copy and screenshots
-- [ ] T23 End-to-end Cleanup on a real throwaway wallet (needs wallet from Pratik)
-- [ ] T24 Verification log: record proof (command / screenshot / tx) for every tool in docs/VERIFICATION.md
+- [ ] T23 End-to-end Cleanup on a real throwaway wallet (needs Pratik: checklist in docs/VERIFICATION.md)
+- [x] T24 Verification log: record proof (command / screenshot / tx) for every tool in docs/VERIFICATION.md
 
-- [ ] T25 Live Solana Pay test: pay a 0.01 USDC request from a real wallet and watch it confirm (needs Pratik's phone wallet)
+- [ ] T25 Live Solana Pay test: pay a 0.01 USDC request from a real wallet and watch it confirm (needs Pratik: checklist in docs/VERIFICATION.md)
 
 - [x] T26 Token Check: read mint/freeze authority on-chain (Coingecko returned "unknown" for some tokens)
 - [x] T27 "Fake pools" are really overstated, not empty: measure depth with a live $10k sale quote instead of declaring $0
