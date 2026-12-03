@@ -25,6 +25,10 @@ const ALLOWED = new Set([
   "simulateTransaction",
 ]);
 
+import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
+
+// Each call in a batch counts. Payment polling is ~50/min; a big cleanup ~100.
+const PER_MINUTE = 600;
 const MAX_BODY = 256 * 1024;
 const MAX_BATCH = 50;
 
@@ -47,6 +51,8 @@ export async function POST(req: Request) {
   if (blocked) {
     return Response.json({ jsonrpc: "2.0", id: blocked?.id ?? null, error: { code: -32601, message: `Method not allowed: ${blocked?.method}` } }, { status: 403 });
   }
+  const wait = rateLimit(`rpc:${clientIp(req)}`, PER_MINUTE, 60_000, calls.length);
+  if (wait) return tooMany(wait);
 
   const res = await fetch(upstream, { method: "POST", headers: { "content-type": "application/json" }, body: text });
   return new Response(res.body, { status: res.status, headers: { "content-type": "application/json", "cache-control": "no-store" } });

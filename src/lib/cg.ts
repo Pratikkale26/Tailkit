@@ -2,7 +2,13 @@
 export async function cg<T = unknown>(path: string, params?: Record<string, string | number | boolean | undefined>): Promise<T> {
   const qs = new URLSearchParams();
   for (const [k, v] of Object.entries(params ?? {})) if (v !== undefined) qs.set(k, String(v));
-  const res = await fetch(`/api/cg/${path}${qs.size ? `?${qs}` : ""}`);
+  const url = `/api/cg/${path}${qs.size ? `?${qs}` : ""}`;
+  let res = await fetch(url);
+  if (res.status === 429) {
+    const wait = Math.min(10, Number(res.headers.get("retry-after")) || 2);
+    await new Promise((r) => setTimeout(r, wait * 1000));
+    res = await fetch(url);
+  }
   const body = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(body?.error === "Upstream error" ? `Coingecko returned ${body.status}` : body?.error ?? `Request failed (${res.status})`);
   return body as T;

@@ -1,7 +1,13 @@
 import type { NextRequest } from "next/server";
 import { cgFetch, parseUpstreamError, routeTtl } from "@/lib/cg-server";
+import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
+
+// A Wallet X-Ray or Cleanup scan makes ~30 calls; this leaves room for several per minute.
+const PER_MINUTE = 240;
 
 export async function GET(req: NextRequest, ctx: RouteContext<"/api/cg/[...path]">) {
+  const wait = rateLimit(`cg:${clientIp(req)}`, PER_MINUTE);
+  if (wait) return tooMany(wait);
   const { path: parts } = await ctx.params;
   const path = parts.join("/");
   const ttl = routeTtl(path);
