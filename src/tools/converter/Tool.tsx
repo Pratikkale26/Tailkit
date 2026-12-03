@@ -2,7 +2,7 @@
 
 import { useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowDownUp, ChevronDown } from "lucide-react";
+import { ArrowDownUp } from "lucide-react";
 import { TokenAvatar, TokenPicker } from "@/components/TokenPicker";
 import { Answer, CopyButton, ErrorState, LoadingRows, Panel, Select, ShareButton, ShowData, Skeleton, Sparkline, cx } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
@@ -48,7 +48,6 @@ export default function Converter() {
   const [cur, setCur] = useQueryState("cur", "usd");
   const [dir, setDir] = useQueryState("dir", "to-fiat");
   const [text, setText] = useState(amountParam);
-  const [picking, setPicking] = useState(false);
   const token = isSolAddress(tokenParam) ? tokenParam : SOL_MINT;
   const amount = Number(text.replace(/,/g, ""));
   const validAmount = text.trim() !== "" && Number.isFinite(amount) && amount >= 0;
@@ -84,28 +83,7 @@ export default function Converter() {
           {result == null ? <Skeleton className="h-8 w-40" /> : tokenAmount(result)}
         </output>
       )}
-      {picking || !t.data ? (
-        <TokenPicker
-          value={picking ? "" : token}
-          autoFocus={picking}
-          onSelect={(v) => {
-            setToken(v);
-            setPicking(false);
-          }}
-          quickPicks
-        />
-      ) : (
-        <button
-          onClick={() => setPicking(true)}
-          className="flex h-10 items-center gap-2 self-start rounded-md border border-line-strong bg-surface pr-3 pl-1.5 text-sm hover:border-ink-3"
-          aria-label="Change token"
-        >
-          <TokenAvatar src={t.data.token.image} symbol={sym} size={26} />
-          <span className="font-medium">{sym}</span>
-          <span className="max-w-40 truncate text-ink-3">{t.data.token.name}</span>
-          <ChevronDown className="size-4 text-ink-3" aria-hidden />
-        </button>
-      )}
+      <TokenPicker value={token} onSelect={setToken} quickPicks />
     </div>
   );
 

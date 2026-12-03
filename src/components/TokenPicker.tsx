@@ -1,9 +1,9 @@
 "use client";
 
 import { useId, useRef, useState } from "react";
-import { Search, X } from "lucide-react";
-import { isSolAddress, usd } from "@/lib/cg";
-import { searchTokens, WELL_KNOWN, type SearchHit } from "@/lib/onchain";
+import { ChevronDown, Search, X } from "lucide-react";
+import { isSolAddress, short, usd } from "@/lib/cg";
+import { getToken, searchTokens, WELL_KNOWN, type SearchHit } from "@/lib/onchain";
 import { useDebounced, useFetch } from "@/lib/hooks";
 import { cx } from "./ui";
 
@@ -24,7 +24,10 @@ export function TokenPicker({
   quickPicks?: boolean;
   autoFocus?: boolean;
 }) {
-  const [q, setQ] = useState(value ?? "");
+  const [q, setQ] = useState("");
+  const [editing, setEditing] = useState(!value || !isSolAddress(value));
+  const showChip = !editing && !!value && isSolAddress(value);
+  const picked = useFetch(showChip ? `tok:${value}` : null, () => getToken(value!));
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -34,8 +37,9 @@ export function TokenPicker({
   const { data: hits, loading, error } = useFetch<SearchHit[]>(searching ? `search:${query}` : null, () => searchTokens(query));
 
   const choose = (addr: string) => {
-    setQ(addr);
+    setQ("");
     setOpen(false);
+    setEditing(false);
     onSelect(addr);
   };
 
@@ -47,19 +51,41 @@ export function TokenPicker({
 
   return (
     <div className="flex flex-col gap-2">
+      {showChip ? (
+        <button
+          type="button"
+          onClick={() => setEditing(true)}
+          aria-label="Change token"
+          className="flex h-11 w-full items-center gap-2.5 rounded-md border border-line-strong bg-surface px-2 text-left text-sm hover:border-ink-3"
+        >
+          <TokenAvatar src={picked.data?.image} symbol={picked.data?.symbol ?? "?"} size={28} />
+          <span className="min-w-0 flex-1 truncate">
+            <span className="font-medium">{picked.data?.symbol ?? (picked.loading ? "Loading…" : "Unknown token")}</span>{" "}
+            <span className="text-ink-3">{picked.data?.name}</span>
+          </span>
+          <span className="num hidden shrink-0 text-[12px] text-ink-3 sm:inline">{short(value!)}</span>
+          <ChevronDown className="size-4 shrink-0 text-ink-3" aria-hidden />
+        </button>
+      ) : (
       <div className="relative">
         <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-ink-3" aria-hidden />
         <input
           ref={inputRef}
           value={q}
-          autoFocus={autoFocus}
+          autoFocus={autoFocus || (!!value && editing)}
           onChange={(e) => {
             setQ(e.target.value);
             setOpen(true);
             setActive(0);
           }}
           onFocus={() => setOpen(true)}
-          onBlur={() => setTimeout(() => setOpen(false), 150)}
+          onBlur={() =>
+            setTimeout(() => {
+              setOpen(false);
+              // Leaving the box empty keeps the previously chosen token.
+              if (value && isSolAddress(value) && !inputRef.current?.value) setEditing(false);
+            }, 150)
+          }
           onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
@@ -131,6 +157,7 @@ export function TokenPicker({
           </ul>
         )}
       </div>
+      )}
       {quickPicks && (
         <div className="flex flex-wrap items-center gap-1.5">
           <span className="text-[12px] text-ink-3">Try</span>
