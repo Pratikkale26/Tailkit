@@ -82,11 +82,19 @@ export type LossRow = {
  * Open positions with their average-cost basis. A loss here is "unrealised": it only becomes
  * a tax loss when the position is disposed of (sold), or by a negligible-value claim where allowed.
  */
+/** Dollar stablecoins: their tiny price wobbles aren't losses worth reporting. */
+export const STABLECOINS = new Set([
+  "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v", // USDC
+  "Es9vMFrzaCERmJfrF4H2FYD4KCoNkY11McCe8BenwNYB", // USDT
+  "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo", // PYUSD
+  "USDSwr9ApdHk5bvJKMjzff41FfuX8bSxdKcR81vTwcA", // USDS
+]);
+
 export function buildLossRows(holdings: Holding[], pnl: TokenPnl[]): LossRow[] {
   const byMint = new Map(pnl.map((p) => [p.mint, p]));
   const rows: LossRow[] = [];
   for (const h of holdings) {
-    if (h.native || h.balance <= 0) continue;
+    if (h.native || h.balance <= 0 || STABLECOINS.has(h.mint)) continue;
     const p = byMint.get(h.mint);
     const avg = p && p.boughtUsd > 0 && p.avgBuyUsd > 0 ? p.avgBuyUsd : null;
     const value = h.valueUsd ?? 0;
