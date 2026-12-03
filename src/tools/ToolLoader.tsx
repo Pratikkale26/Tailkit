@@ -7,9 +7,9 @@ import { LoadingRows } from "@/components/ui";
 const loading = () => <LoadingRows rows={3} />;
 
 // Each tool is its own chunk, loaded only on its page.
-const TOOL_COMPONENTS: Record<string, ComponentType> = {};
-void dynamic;
-void loading;
+const TOOL_COMPONENTS: Record<string, ComponentType> = {
+  "token-check": dynamic(() => import("./token-check/Tool"), { loading }),
+};
 
 export function ToolLoader({ slug }: { slug: string }) {
   const Tool = TOOL_COMPONENTS[slug];
