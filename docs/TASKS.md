@@ -30,8 +30,8 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T18 Token Check: real exit test (one Jupiter sell quote) — catches unsellable tokens better than reported liquidity
 - [x] T19 X-Ray + Cleanup "sellable": use credible-pool rule / Jupiter quote instead of Coingecko total reserve (fake pools inflate it)
 - [~] T20 Loss report: per-tax-year realised view from wallet trades (Coingecko PnL is all-time) — DEFERRED: Coingecko wallet PnL is all-time only (verified 3 Dec: from/days/start_time/period/duration/timeframe all ignored). Needs our own swap-history parser + FIFO with historical prices; too risky to rush for tax numbers. The report already says "all-time".
-- [ ] T21 Mobile pass on wide tables (cleanup, x-ray, radar, can-i-sell)
-- [ ] T22 Home page: real copy and screenshots
+- [x] T21 Mobile pass on wide tables (cleanup, x-ray, radar, can-i-sell)
+- [x] T22 Home page: real copy and screenshots
 - [ ] T23 End-to-end Cleanup on a real throwaway wallet (needs wallet from Pratik)
 - [ ] T24 Verification log: record proof (command / screenshot / tx) for every tool in docs/VERIFICATION.md
 
@@ -41,6 +41,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T27 "Fake pools" are really overstated, not empty: measure depth with a live $10k sale quote instead of declaring $0
 - [x] T28 Loss report "Sell / No market" column still uses reported reserve; reuse the live exit quotes
 - [x] T29 Jupiter lite-api rate limits: measure and add backoff/retry on 429 (now up to ~60 quotes per Cleanup scan)
+- [ ] T30 Before submitting: make the GitHub repo public and add a LICENSE (repo is PRIVATE today, so the header GitHub link 404s for visitors; home page doesn't claim "open source" until then)
 
 ## Known facts (verified)
 - A fresh clone needs `next typegen` before `tsc` (PageProps/RouteContext are generated globals); CI steps verified in a clean clone with no keys

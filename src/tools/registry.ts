@@ -48,9 +48,9 @@ export const TOOLS: ToolMeta[] = [
   {
     slug: "token-check",
     title: "Token Safety Check",
-    job: "Ten checks on any Solana token before you touch it",
+    job: "Authorities, holders, liquidity and a live sell test on any token",
     description:
-      "Mint and freeze authority, holder concentration, liquidity, pool age, buy and sell pressure and more, explained in plain language with a risk verdict.",
+      "Mint and freeze authority read on-chain, holder concentration, real liquidity, pool age, buy and sell pressure, and a live quote to prove you can sell, explained in plain language with a risk verdict.",
     category: "tokens",
     icon: "ShieldCheck",
     featured: true,

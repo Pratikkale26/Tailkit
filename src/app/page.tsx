@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, BadgeCheck, Gauge, KeyRound } from "lucide-react";
 import { CATEGORIES, TOOLS } from "@/tools/registry";
 import { ToolIcon } from "@/components/ToolIcon";
 
@@ -40,6 +40,20 @@ export default function Home() {
             </Link>
           ))}
         </div>
+      </section>
+
+      <section aria-label="How Tailkit works" className="grid gap-4 rounded-lg border border-line bg-surface p-5 sm:grid-cols-3">
+        {[
+          { icon: KeyRound, title: "Read-only until you sign", body: "Paste any address to look. Nothing moves unless you approve a transaction in your own wallet, and Cleanup refuses to burn anything worth more than $5." },
+          { icon: Gauge, title: "Measured, not guessed", body: "Can a token really be sold? Tailkit asks for a live Jupiter quote instead of trusting reported liquidity, which is often inflated." },
+          { icon: BadgeCheck, title: "Free, no account", body: "No sign-up, no tracking and no fee on top of your swaps. Prices, pools and history come live from the Coingecko API." },
+        ].map((f) => (
+          <div key={f.title} className="flex flex-col gap-1.5">
+            <f.icon className="size-4.5 text-accent" aria-hidden />
+            <p className="text-sm font-semibold">{f.title}</p>
+            <p className="text-[13px] leading-relaxed text-ink-2">{f.body}</p>
+          </div>
+        ))}
       </section>
 
       {CATEGORIES.map((c) => {

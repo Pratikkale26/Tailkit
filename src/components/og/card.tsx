@@ -35,7 +35,7 @@ export function OgCard({ eyebrow, title, body }: { eyebrow: string; title: strin
         <span style={{ fontSize: 30, fontWeight: 400, color: C.ink2, lineHeight: 1.35, maxWidth: 980 }}>{body}</span>
       </div>
       <div style={{ display: "flex", justifyContent: "space-between", borderTop: `2px solid ${C.line}`, paddingTop: 26, fontSize: 24, fontWeight: 400, color: C.ink3 }}>
-        <span>Free · no sign-up · open source</span>
+        <span>Free · no sign-up · no fees</span>
         <span>Powered by Coingecko API</span>
       </div>
     </div>
