@@ -1,5 +1,6 @@
 "use client";
 
+import { toRaw } from "@/lib/amount";
 import { useState } from "react";
 import Link from "next/link";
 import { PublicKey } from "@solana/web3.js";
@@ -16,14 +17,6 @@ const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const WSOL = "So11111111111111111111111111111111111111112";
 const OUT = { usdc: { mint: USDC, decimals: 6, symbol: "USDC" }, sol: { mint: WSOL, decimals: 9, symbol: "SOL" } } as const;
 const LADDER_USD = [100, 1_000, 5_000, 25_000, 100_000, 500_000];
-
-/** Decimal string → raw integer units, without float rounding. */
-function toRaw(amount: string, decimals: number): bigint | null {
-  const m = amount.trim().replace(/,/g, "").match(/^(\d*)(?:\.(\d*))?$/);
-  if (!m || (!m[1] && !m[2])) return null;
-  const frac = (m[2] ?? "").slice(0, decimals).padEnd(decimals, "0");
-  return BigInt((m[1] || "0") + frac);
-}
 
 type Quoted = { usdIn: number; usdOut: number; loss: number; quote: JupQuote };
 
