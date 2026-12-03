@@ -1,4 +1,4 @@
-import { getQuote } from "@/lib/jupiter";
+import { getQuote, isNoRoute } from "@/lib/jupiter";
 import { mapLimit } from "@/lib/async";
 import type { XrayData } from "./Tool";
 
@@ -19,7 +19,8 @@ export async function quoteExits(d: XrayData): Promise<Map<string, Exit>> {
   const out = new Map<string, Exit>();
   res.forEach((r, i) => {
     const h = items[i];
-    if (r.status === "rejected") return out.set(h.mint, { ok: false });
+    // A failed check proves nothing: only Jupiter's definitive "no route" means unsellable.
+    if (r.status === "rejected") return isNoRoute(r.reason) ? out.set(h.mint, { ok: false }) : undefined;
     const usdOut = Number(r.value.outAmount) / 1e6;
     out.set(h.mint, { ok: true, usd: usdOut, loss: h.valueUsd ? 1 - usdOut / h.valueUsd : 0 });
   });

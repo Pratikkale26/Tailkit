@@ -7,7 +7,7 @@ import { Answer, Badge, CopyButton, ErrorState, ExternalLink, LoadingRows, Panel
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { credibleLiquidity, getHoldersChart, isSuspiciousPool, mainPool, getToken, getTokenInfo, getTokenPools, getTopHolders, type Holder, type HolderPoint, type Pool, type TokenInfo, type TokenSummary } from "@/lib/onchain";
 import { runChecks, verdict, type Check, type ExitTest } from "@/lib/risk";
-import { getQuote } from "@/lib/jupiter";
+import { getQuote, isNoRoute } from "@/lib/jupiter";
 import { PublicKey, type Connection } from "@solana/web3.js";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { isSolAddress, pct, short, usd, ago } from "@/lib/cg";
@@ -38,7 +38,8 @@ async function exitTest(t: TokenSummary, sizeUsd = EXIT_USD): Promise<ExitTest |
     const receivedUsd = Number(q.outAmount) / 1e6;
     return { sizeUsd, ok: true, receivedUsd, loss: 1 - receivedUsd / sizeUsd };
   } catch (e) {
-    return { sizeUsd, ok: false, error: e instanceof Error ? e.message : String(e) };
+    // Only a definitive "no route" is evidence; if the check itself failed, report nothing.
+    return isNoRoute(e) ? { sizeUsd, ok: false, error: (e as Error).message } : undefined;
   }
 }
 

@@ -11,7 +11,7 @@ import { Answer, ErrorState, Field, Input, LoadingRows, Notice, Panel, Segmented
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { cg, isSolAddress, num, usd } from "@/lib/cg";
 import { getToken, type TokenSummary } from "@/lib/onchain";
-import { getQuote, type JupQuote } from "@/lib/jupiter";
+import { getQuote, isNoRoute, type JupQuote } from "@/lib/jupiter";
 
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 const WSOL = "So11111111111111111111111111111111111111112";
@@ -50,14 +50,17 @@ async function load(address: string, raw: bigint | null, outKey: keyof typeof OU
     outUsd,
     main: main.status === "fulfilled" ? main.value : null,
     mainError: main.status === "rejected" && mainRaw ? (main.reason instanceof Error ? main.reason.message : String(main.reason)) : null,
-    ladder: ladder.map((l, i) => ({ usd: LADDER_USD[i], q: l.status === "fulfilled" ? l.value : null })),
+    /** True only when Jupiter definitively found no route; otherwise the quote just failed. */
+    mainNoRoute: main.status === "rejected" && isNoRoute(main.reason),
+    ladder: ladder.map((l, i) => ({ usd: LADDER_USD[i], q: l.status === "fulfilled" ? l.value : null, noRoute: l.status === "rejected" && isNoRoute(l.reason) })),
   };
 }
 
 /** Largest sale (USD) whose loss stays under `limit`, interpolated between ladder steps. */
-function maxUnder(ladder: { usd: number; q: Quoted | null }[], limit: number): number | null {
+function maxUnder(ladder: { usd: number; q: Quoted | null; noRoute: boolean }[], limit: number): number | null {
   let prev: { usd: number; loss: number } | null = null;
   for (const step of ladder) {
+    if (!step.q && !step.noRoute) continue; // this rung's quote failed: no evidence either way
     if (!step.q) return prev?.usd ?? null;
     if (step.q.loss > limit) {
       if (!prev) return null;
@@ -173,7 +176,9 @@ export default function CanISell() {
               <Answer tone={tone}>
                 {m
                   ? `Selling ${usd(m.usdIn)} of ${sym} gets you ${usd(m.usdOut)} in ${OUT[outKey].symbol}, ${m.loss > 0.0005 ? `${(m.loss * 100).toFixed(m.loss < 0.1 ? 2 : 1)}% below the market price` : "right at the market price"}.`
-                  : `No route can sell ${sym} right now.`}
+                  : data.mainNoRoute || !data.mainError
+                    ? `No route can sell ${sym} right now.`
+                    : `Couldn't get a live quote from Jupiter just now. Try again in a moment.`}
               </Answer>
             </div>
             <ShareButton />
@@ -220,10 +225,10 @@ export default function CanISell() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-line">
-                  {data.ladder.map(({ usd: u, q }) => (
+                  {data.ladder.map(({ usd: u, q, noRoute }) => (
                     <tr key={u}>
                       <td className="num py-2">{usd(u, { compact: true })}</td>
-                      <td className="num py-2 text-right">{q ? usd(q.usdOut) : <span className="text-ink-3">no route</span>}</td>
+                      <td className="num py-2 text-right">{q ? usd(q.usdOut) : <span className="text-ink-3">{noRoute ? "no route" : "quote failed"}</span>}</td>
                       <td className={cx("num py-2 text-right", q && (q.loss < 0.01 ? "text-accent" : q.loss < 0.05 ? "text-warn" : "text-danger"))}>{q ? `${(q.loss * 100).toFixed(2)}%` : "—"}</td>
                       <td className="py-2 pl-4">
                         {q && (

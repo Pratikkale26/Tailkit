@@ -8,15 +8,15 @@ import { pct, short, usd } from "@/lib/cg";
 import type { Exit } from "./exits";
 import type { XrayData } from "./Tool";
 
-type Liq = "deep" | "thin" | "hard" | "none" | "checking";
-const LIQ_LABEL: Record<Liq, string> = { deep: "Sellable", thin: "Thin market", hard: "Hard to sell", none: "No market", checking: "Checking…" };
-const LIQ_TONE: Record<Liq, "good" | "warn" | "bad" | "neutral"> = { deep: "good", thin: "warn", hard: "bad", none: "bad", checking: "neutral" };
+type Liq = "deep" | "thin" | "hard" | "none" | "checking" | "unchecked";
+const LIQ_LABEL: Record<Liq, string> = { deep: "Sellable", thin: "Thin market", hard: "Hard to sell", none: "No market", checking: "Checking…", unchecked: "Not checked" };
+const LIQ_TONE: Record<Liq, "good" | "warn" | "bad" | "neutral"> = { deep: "good", thin: "warn", hard: "bad", none: "bad", checking: "neutral", unchecked: "neutral" };
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
 
 const liqOf = (e: Exit | undefined, native: boolean, mint: string, value: number | null): Liq => {
   if (native || mint === USDC) return "deep";
   if ((value ?? 0) < 1) return "none";
-  if (!e) return "checking";
+  if (!e) return "unchecked"; // quote failed or over the per-scan cap; don't guess
   if (!e.ok) return "none";
   return e.loss < 0.03 ? "deep" : e.loss < 0.25 ? "thin" : "hard";
 };
