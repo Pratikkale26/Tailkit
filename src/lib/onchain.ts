@@ -199,6 +199,21 @@ export function mainPool(pools: Pool[]): Pool | undefined {
   return [...pools].sort((a, b) => b.volume24h - a.volume24h)[0];
 }
 
+export async function getPool(address: string): Promise<Pool> {
+  const r = await cg<JsonApi<Record<string, unknown>>>(`onchain/networks/solana/pools/${address}`);
+  return parsePool(r.data);
+}
+
+/** Daily candles for a pool, priced in USD for the given side's token. [t(ms), close, volumeUsd] */
+export async function getPoolDaily(pool: string, token: string, days: number): Promise<{ t: number; close: number; volume: number }[]> {
+  const r = await cg<{ data: { attributes: { ohlcv_list: number[][] } } }>(`onchain/networks/solana/pools/${pool}/ohlcv/day`, {
+    limit: Math.min(1000, Math.max(2, days)),
+    currency: "usd",
+    token,
+  });
+  return (r.data.attributes.ohlcv_list ?? []).map((c) => ({ t: c[0] * 1000, close: num(c[4]), volume: num(c[5]) })).sort((a, b) => a.t - b.t);
+}
+
 export async function getTokenPools(address: string): Promise<Pool[]> {
   const r = await cg<JsonApiList<Record<string, unknown>>>(`onchain/networks/solana/tokens/${address}/pools`, { page: 1 });
   return r.data.map((p) => parsePool(p, address));

@@ -26,6 +26,8 @@ type Props = {
   markers?: { t: number; label: string }[];
   ariaLabel: string;
   log?: boolean;
+  /** Format x values (default: dates). */
+  xFormat?: (x: number) => string;
 };
 
 function niceTicks(min: number, max: number, count = 4) {
@@ -54,7 +56,7 @@ function logTicks(lo: number, hi: number) {
 const fmtDate = (t: number, span: number) =>
   new Date(t).toLocaleDateString("en-US", span > 400 * 86_400_000 ? { month: "short", year: "numeric" } : { month: "short", day: "numeric" });
 
-export function LineChart({ series, height = 280, format, reference, markers = [], ariaLabel, log = false }: Props) {
+export function LineChart({ series, height = 280, format, reference, markers = [], ariaLabel, log = false, xFormat }: Props) {
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(640);
   const [hover, setHover] = useState<number | null>(null);
@@ -85,7 +87,7 @@ export function LineChart({ series, height = 280, format, reference, markers = [
       hi = hi * 1.15;
     } else {
       const span = hi - lo;
-      lo = Math.max(0, lo - span * 0.05);
+      lo = lo >= 0 ? Math.max(0, lo - span * 0.05) : lo - span * 0.05;
       hi = hi + span * 0.05;
     }
     const f = (v: number) => (useLog ? Math.log10(Math.max(v, 1e-12)) : v);
@@ -142,7 +144,7 @@ export function LineChart({ series, height = 280, format, reference, markers = [
         ))}
         {xTicks.map((t, i) => (
           <text key={t} x={x(t)} y={height - 8} textAnchor={i === 0 ? "start" : i === xTicks.length - 1 ? "end" : "middle"} className="fill-[var(--ink-3)] text-[11px]">
-            {fmtDate(t, t1 - t0)}
+            {xFormat ? xFormat(t) : fmtDate(t, t1 - t0)}
           </text>
         ))}
         {reference && (
@@ -199,7 +201,7 @@ export function LineChart({ series, height = 280, format, reference, markers = [
           className="pointer-events-none absolute top-2 z-10 min-w-40 rounded-md border border-line-strong bg-surface px-3 py-2 text-[12px]"
           style={x(snapT) > width / 2 ? { right: width - x(snapT) + 12 } : { left: x(snapT) + 12 }}
         >
-          <p className="mb-1 font-medium">{new Date(snapT).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</p>
+          <p className="mb-1 font-medium">{xFormat ? xFormat(snapT) : new Date(snapT).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</p>
           {series.map((s) => {
             const p = s.points.length ? nearest(s, snapT) : null;
             return (
