@@ -28,7 +28,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 
 ## Found while building (added as discovered)
 - [x] T18 Token Check: real exit test (one Jupiter sell quote) — catches unsellable tokens better than reported liquidity
-- [ ] T19 X-Ray + Cleanup "sellable": use credible-pool rule / Jupiter quote instead of Coingecko total reserve (fake pools inflate it)
+- [x] T19 X-Ray + Cleanup "sellable": use credible-pool rule / Jupiter quote instead of Coingecko total reserve (fake pools inflate it)
 - [ ] T20 Loss report: per-tax-year realised view from wallet trades (Coingecko PnL is all-time)
 - [ ] T21 Mobile pass on wide tables (cleanup, x-ray, radar, can-i-sell)
 - [ ] T22 Home page: real copy and screenshots
@@ -39,6 +39,8 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 
 - [x] T26 Token Check: read mint/freeze authority on-chain (Coingecko returned "unknown" for some tokens)
 - [x] T27 "Fake pools" are really overstated, not empty: measure depth with a live $10k sale quote instead of declaring $0
+- [ ] T28 Loss report "Sell / No market" column still uses reported reserve; reuse the live exit quotes
+- [ ] T29 Jupiter lite-api rate limits: measure and add backoff/retry on 429 (now up to ~60 quotes per Cleanup scan)
 
 ## Known facts (verified)
 - A pool flagged as overstated ($2B reported) still absorbed a $50k sale at 2.3% loss; $500k found no route → reserves overstate, measured quotes tell the truth
