@@ -6,7 +6,7 @@ What was checked, how, and the result. Everything below ran against **Solana mai
 
 | Check | How | Result |
 | --- | --- | --- |
-| Unit tests | `npm test` (Vitest) | 54 passing: IL maths, cleanup classification and guards, risk checks, Solana Pay URL/amount/verification, CSV injection guard, proxy allowlist, rate limiter |
+| Unit tests | `npm test` (Vitest) | 59 passing: IL maths, cleanup classification and guards, risk checks, loss rows, Solana Pay URL/amount/verification, CSV injection guard, proxy allowlist, rate limiter |
 | Tests can fail | Re-introduced two real bugs (CSV guard, "close a non-empty account") | Both caught, 1 failure each; suite back to green after reverting |
 | CI from scratch | Fresh `git clone` with no `.env.local`: `npm ci`, typecheck, lint, test, build | All pass (3 Dec); found and fixed a missing `next typegen` step |
 
