@@ -16,6 +16,7 @@ const ROUTES: { re: RegExp; ttl: number }[] = [
   { re: /^coins\/[a-z0-9-]+\/market_chart(\/range)?$/, ttl: 3600 },
   { re: new RegExp(`^onchain/simple/networks/solana/token_price/${ADDR}(,${ADDR})*$`), ttl: 30 },
   { re: new RegExp(`^onchain/networks/solana/tokens/${ADDR}$`), ttl: 60 },
+  { re: new RegExp(`^onchain/networks/solana/tokens/multi/${ADDR}(,${ADDR}){0,49}$`), ttl: 300 },
   { re: new RegExp(`^onchain/networks/solana/tokens/${ADDR}/(info|top_holders|holders_chart)$`), ttl: 600 },
   { re: new RegExp(`^onchain/networks/solana/tokens/${ADDR}/(pools|trades)$`), ttl: 60 },
   { re: new RegExp(`^onchain/networks/solana/pools/${ADDR}$`), ttl: 60 },

@@ -43,6 +43,34 @@ export async function getToken(address: string): Promise<TokenSummary> {
   };
 }
 
+export type TokenMeta = { address: string; name: string; symbol: string; decimals: number; image?: string; priceUsd: number | null; liquidityUsd: number | null };
+
+/** Name, symbol, logo, price and liquidity for many tokens, 50 per request. */
+export async function getTokensMeta(addresses: string[], maxBatches = 20): Promise<Map<string, TokenMeta>> {
+  const out = new Map<string, TokenMeta>();
+  const unique = [...new Set(addresses)];
+  const batches: string[][] = [];
+  for (let i = 0; i < unique.length && batches.length < maxBatches; i += 50) batches.push(unique.slice(i, i + 50));
+  const results = await Promise.allSettled(batches.map((b) => cg<JsonApiList<Record<string, unknown>>>(`onchain/networks/solana/tokens/multi/${b.join(",")}`)));
+  for (const r of results) {
+    if (r.status !== "fulfilled") continue;
+    for (const t of r.value.data) {
+      const a = t.attributes;
+      const img = a.image_url as string | undefined;
+      out.set(String(a.address), {
+        address: String(a.address),
+        name: String(a.name ?? "Unknown"),
+        symbol: String(a.symbol ?? "?"),
+        decimals: num(a.decimals),
+        image: img && img !== "missing.png" ? img : undefined,
+        priceUsd: a.price_usd == null ? null : num(a.price_usd),
+        liquidityUsd: a.total_reserve_in_usd == null ? null : num(a.total_reserve_in_usd),
+      });
+    }
+  }
+  return out;
+}
+
 export type TokenInfo = {
   gtScore: number | null;
   gtScoreDetails: Record<string, number>;

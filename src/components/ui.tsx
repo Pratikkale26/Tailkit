@@ -1,7 +1,7 @@
 "use client";
 
 import { forwardRef, useId, useState, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes } from "react";
-import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Code2, Copy, Inbox, Link2, Loader2, RotateCw } from "lucide-react";
+import { AlertTriangle, ArrowUpRight, Check, ChevronDown, Code2, Copy, Inbox, Link2, Loader2, RotateCw, X as XIcon } from "lucide-react";
 
 export function cx(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -352,5 +352,27 @@ export function ExternalLink({ href, children, className }: { href: string; chil
       {children}
       <ArrowUpRight className="size-3" aria-hidden />
     </a>
+  );
+}
+
+export function Modal({ open, onClose, title, children, footer, wide }: { open: boolean; onClose: () => void; title: ReactNode; children: ReactNode; footer?: ReactNode; wide?: boolean }) {
+  if (!open) return null;
+  return (
+    <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal aria-label={typeof title === "string" ? title : undefined}>
+      <div className="absolute inset-0 bg-black/45" onClick={onClose} />
+      <div
+        className={cx("relative flex max-h-[92dvh] w-full flex-col rounded-t-xl border border-line bg-surface sm:rounded-lg", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}
+        onKeyDown={(e) => e.key === "Escape" && onClose()}
+      >
+        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
+          <h2 className="font-semibold">{title}</h2>
+          <button onClick={onClose} aria-label="Close" className="rounded p-1 text-ink-3 hover:bg-sunken hover:text-ink">
+            <XIcon className="size-4" />
+          </button>
+        </header>
+        <div className="overflow-y-auto px-5 py-4">{children}</div>
+        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5">{footer}</footer>}
+      </div>
+    </div>
   );
 }
