@@ -1,0 +1,18 @@
+"use client";
+
+import dynamic from "next/dynamic";
+import type { ComponentType } from "react";
+import { LoadingRows } from "@/components/ui";
+
+const loading = () => <LoadingRows rows={3} />;
+
+// Each tool is its own chunk, loaded only on its page.
+const TOOL_COMPONENTS: Record<string, ComponentType> = {};
+void dynamic;
+void loading;
+
+export function ToolLoader({ slug }: { slug: string }) {
+  const Tool = TOOL_COMPONENTS[slug];
+  if (!Tool) return <p className="text-sm text-ink-3">This tool is being built.</p>;
+  return <Tool />;
+}
