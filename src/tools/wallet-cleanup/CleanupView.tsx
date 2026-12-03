@@ -266,7 +266,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
           </div>
         ) : (
           <div className="overflow-x-auto">
-            <table className="w-full min-w-[720px] text-sm">
+            <table className="w-full text-sm sm:min-w-[720px]">
               <thead>
                 <tr className="border-b border-line text-left text-[12px] text-ink-3">
                   <th className="w-10 py-2 pl-4">
@@ -279,10 +279,10 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
                     />
                   </th>
                   <th className="py-2 font-medium">Token</th>
-                  <th className="py-2 pl-4 text-right font-medium">Balance</th>
-                  <th className="py-2 pl-4 text-right font-medium">Value</th>
-                  <th className="py-2 pl-4 text-right font-medium">SOL back</th>
-                  <th className="py-2 pl-4 font-medium">Action</th>
+                  <th className="hidden py-2 pl-4 text-right font-medium sm:table-cell">Balance</th>
+                  <th className="hidden py-2 pl-4 text-right font-medium sm:table-cell">Value</th>
+                  <th className="hidden py-2 pl-4 text-right font-medium sm:table-cell">SOL back</th>
+                  <th className="hidden py-2 pl-4 font-medium sm:table-cell">Action</th>
                   <th className="w-10 py-2 pr-3" />
                 </tr>
               </thead>
@@ -292,6 +292,27 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
                   const locked = acts.length <= 1;
                   const sel = isSelected(r);
                   const st = progress?.statuses[r.pubkey];
+                  const actionControl = locked ? (
+                    <span className="text-[13px] text-ink-3">Kept</span>
+                  ) : (
+                    <Select
+                      value={actionOf(r)}
+                      disabled={!canAct || running}
+                      onChange={(e) => {
+                        const a = e.target.value as Action;
+                        setActions((s) => ({ ...s, [r.pubkey]: a }));
+                        setSelected((s) => ({ ...s, [r.pubkey]: a !== "skip" }));
+                      }}
+                      className="h-8 w-36 text-[13px]"
+                      aria-label={`Action for ${r.symbol}`}
+                    >
+                      {acts.map((a) => (
+                        <option key={a} value={a}>
+                          {ACTION_LABEL[a]}
+                        </option>
+                      ))}
+                    </Select>
+                  );
                   return (
                     <tr key={r.pubkey} className={cx("align-top", sel && "bg-accent-soft/40")}>
                       <td className="py-3 pl-4">
@@ -315,35 +336,23 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
                               <CopyButton text={r.mint} label="mint" className="ml-1" />
                             </p>
                             {r.kind !== "empty" && <p className="max-w-md text-[12px] text-ink-3">{r.reason}</p>}
+                            {/* Phones: the hidden columns, condensed under the token. */}
+                            <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2 sm:hidden">
+                              <span className="num text-[12px] text-ink-2">
+                                {r.kind !== "empty" && <>{r.valueUsd == null ? "no price" : usd(r.valueUsd)} · </>}
+                                {!locked && <span className="text-accent">+{(r.lamports / LAMPORTS).toFixed(5)} SOL</span>}
+                              </span>
+                              {!locked && actionControl}
+                            </div>
                             {st && <StatusLine s={st} />}
                           </div>
                         </div>
                       </td>
-                      <td className="num py-2.5 pl-4 text-right whitespace-nowrap">{r.amountRaw === BigInt(0) ? "0" : r.uiAmount.toLocaleString(undefined, { maximumFractionDigits: 4 })}</td>
-                      <td className="num py-2.5 pl-4 text-right whitespace-nowrap">{r.valueUsd == null ? <span className="text-ink-3">—</span> : usd(r.valueUsd)}</td>
-                      <td className="num py-2.5 pl-4 text-right whitespace-nowrap text-accent">{locked ? <span className="text-ink-3">—</span> : `+${(r.lamports / LAMPORTS).toFixed(5)}`}</td>
-                      <td className="py-2 pl-4">
-                        {locked ? (
-                          <span className="text-[13px] text-ink-3">Kept</span>
-                        ) : (
-                          <Select
-                            value={actionOf(r)}
-                            disabled={!canAct || running}
-                            onChange={(e) => {
-                              const a = e.target.value as Action;
-                              setActions((s) => ({ ...s, [r.pubkey]: a }));
-                              setSelected((s) => ({ ...s, [r.pubkey]: a !== "skip" }));
-                            }}
-                            className="h-8 w-36 text-[13px]"
-                            aria-label={`Action for ${r.symbol}`}
-                          >
-                            {acts.map((a) => (
-                              <option key={a} value={a}>
-                                {ACTION_LABEL[a]}
-                              </option>
-                            ))}
-                          </Select>
-                        )}
+                      <td className="num hidden py-2.5 pl-4 text-right whitespace-nowrap sm:table-cell">{r.amountRaw === BigInt(0) ? "0" : r.uiAmount.toLocaleString(undefined, { maximumFractionDigits: 4 })}</td>
+                      <td className="num hidden py-2.5 pl-4 text-right whitespace-nowrap sm:table-cell">{r.valueUsd == null ? <span className="text-ink-3">—</span> : usd(r.valueUsd)}</td>
+                      <td className="num hidden py-2.5 pl-4 text-right whitespace-nowrap text-accent sm:table-cell">{locked ? <span className="text-ink-3">—</span> : `+${(r.lamports / LAMPORTS).toFixed(5)}`}</td>
+                      <td className="hidden py-2 pl-4 sm:table-cell">
+                        {actionControl}
                       </td>
                       <td className="py-2.5 pr-3">
                         {r.kind !== "blocked" && r.kind !== "empty" && r.kind !== "wsol" && (
