@@ -25,3 +25,16 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [ ] T15 Per-IP rate limit on proxy, SEO metadata + sitemap, OG image
 - [ ] T16 Unit tests (maths, classification, safety guards) + GitHub Actions CI
 - [ ] T17 README (setup, Coingecko usage, Solana usage, screenshots)
+
+## Found while building (added as discovered)
+- [ ] T18 Token Check: real exit test (one Jupiter sell quote) — catches unsellable tokens better than reported liquidity
+- [ ] T19 X-Ray + Cleanup "sellable": use credible-pool rule / Jupiter quote instead of Coingecko total reserve (fake pools inflate it)
+- [ ] T20 Loss report: per-tax-year realised view from wallet trades (Coingecko PnL is all-time)
+- [ ] T21 Mobile pass on wide tables (cleanup, x-ray, radar, can-i-sell)
+- [ ] T22 Home page: real copy and screenshots
+- [ ] T23 End-to-end Cleanup on a real throwaway wallet (needs wallet from Pratik)
+- [ ] T24 Verification log: record proof (command / screenshot / tx) for every tool in docs/VERIFICATION.md
+
+## Known facts (verified)
+- Coingecko megafilter `checks=no_honeypot` returns 0 results on Solana → mint/freeze checked on-chain instead
+- Coingecko token `total_reserve_in_usd` and `top_pools` include fake-priced pools (SOL shows $16B) → `isSuspiciousPool`
