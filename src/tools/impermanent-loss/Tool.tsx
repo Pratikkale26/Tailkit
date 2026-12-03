@@ -268,7 +268,7 @@ function PoolRow({ p, onPick }: { p: Pool; onPick: () => void }) {
       <button onClick={onPick} className={cx("flex w-full flex-wrap items-center gap-x-3 gap-y-1 px-3 py-2.5 text-left text-sm hover:bg-sunken", sus && "opacity-60")}>
         <span className="font-medium">{p.name}</span>
         <Badge>{p.dex}</Badge>
-        {sus && <Badge tone="warn">Unbelievable liquidity</Badge>}
+        {sus && <Badge tone="warn">Overstated liquidity</Badge>}
         <span className="num ml-auto text-[12px] text-ink-3">
           {usd(p.reserveUsd, { compact: true })} liq · {usd(p.volume24h, { compact: true })} vol{p.createdAt ? ` · ${ago(p.createdAt)}` : ""}
         </span>

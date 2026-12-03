@@ -8,8 +8,20 @@ const plural = (n: number, unit: string) => `${n.toLocaleString()} ${unit}${n ==
 const fmtPct = (n: number) => `${n.toFixed(n < 10 ? 1 : 0)}%`;
 const fmtUsd = (n: number) => (n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}k` : `$${n.toFixed(0)}`);
 
-export function runChecks(input: { token?: TokenSummary; info?: TokenInfo; pools?: Pool[]; holders?: HolderPoint[]; now?: number }): Check[] {
-  const { token, info, pools, holders } = input;
+export type ExitTest = { sizeUsd: number; ok: true; receivedUsd: number; loss: number } | { sizeUsd: number; ok: false; error: string };
+
+export function runChecks(input: {
+  token?: TokenSummary;
+  info?: TokenInfo;
+  pools?: Pool[];
+  holders?: HolderPoint[];
+  /** Live sell quote for a small amount ($500): can you get out at all? */
+  exit?: ExitTest;
+  /** Live sell quote for a larger amount ($10k): how deep is the market really? */
+  depth?: ExitTest;
+  now?: number;
+}): Check[] {
+  const { token, info, pools, holders, exit, depth } = input;
   const now = input.now ?? Date.now();
   const checks: Check[] = [];
 
@@ -71,19 +83,31 @@ export function runChecks(input: { token?: TokenSummary; info?: TokenInfo; pools
   }
 
   // 7. Liquidity depth
-  // Count only pools with believable reserves; Coingecko's token total includes fake ones.
+  // Count only pools with believable reserves; Coingecko's token total includes overstated ones.
   const liq = pools && pools.length ? credibleLiquidity(pools) : token?.liquidityUsd;
   const fake = (pools ?? []).filter((p) => isSuspiciousPool(p));
   if (fake.length) {
     checks.push({
       id: "fake-liquidity",
-      label: "Pools with unbelievable liquidity",
-      status: fake.length === pools!.length ? "fail" : "warn",
-      detail: `${plural(fake.length, "pool")} report${fake.length === 1 ? "s" : ""} far more liquidity than ${fake.length === 1 ? "its" : "their"} trading supports (${fmtUsd(fake[0].reserveUsd)} with ${fmtUsd(fake[0].volume24h)} traded in 24h). That's typical of a token priced at a made-up value; ${fake.length === 1 ? "it's" : "they're"} ignored below.`,
-      weight: 2,
+      label: "Reported liquidity is overstated",
+      status: "warn",
+      detail: `${plural(fake.length, "pool")} report${fake.length === 1 ? "s" : ""} far more liquidity than ${fake.length === 1 ? "its" : "their"} trading supports (${fmtUsd(fake[0].reserveUsd)} with ${fmtUsd(fake[0].volume24h)} traded in 24h). Don't trust the headline number; the real depth is measured with a live sale quote below.`,
+      weight: 1,
     });
   }
-  if (liq != null) {
+  // When reserves can't be trusted, a real $10k sale quote is the better measure.
+  if (fake.length && depth) {
+    const lossPct = depth.ok ? Math.max(0, depth.loss * 100) : 100;
+    checks.push({
+      id: "liquidity",
+      label: !depth.ok ? "Can't absorb a larger sale" : lossPct > 10 ? "Shallow market" : lossPct > 3 ? "Moderate depth" : "Real depth confirmed",
+      status: !depth.ok || lossPct > 10 ? "fail" : lossPct > 3 ? "warn" : "pass",
+      detail: depth.ok
+        ? `Measured, not reported: selling ${fmtUsd(depth.sizeUsd)} would return ${fmtUsd(depth.receivedUsd)} (${fmtPct(lossPct)} lost to price impact).`
+        : `No route can sell ${fmtUsd(depth.sizeUsd)} of it (${depth.error}).`,
+      weight: 2,
+    });
+  } else if (liq != null) {
     checks.push({
       id: "liquidity",
       label: liq < 10_000 ? "Very little liquidity" : liq < 100_000 ? "Thin liquidity" : "Healthy liquidity",
@@ -150,6 +174,23 @@ export function runChecks(input: { token?: TokenSummary; info?: TokenInfo; pools
       });
     }
   }
+  // Real exit test: a live Jupiter quote to sell a fixed dollar amount.
+  if (exit) {
+    const size = fmtUsd(exit.sizeUsd);
+    if (!exit.ok)
+      checks.push({ id: "exit", label: "No way to sell right now", status: "fail", detail: `Jupiter found no route to sell ${size} of it (${exit.error}). Either the liquidity is gone or selling is blocked.`, weight: 3 });
+    else {
+      const lossPct = Math.max(0, exit.loss * 100);
+      checks.push({
+        id: "exit",
+        label: lossPct > 10 ? "Selling costs a lot" : lossPct > 3 ? "Selling is expensive" : "Sells cleanly",
+        status: lossPct > 10 ? "fail" : lossPct > 3 ? "warn" : "pass",
+        detail: `A live quote to sell ${size} returns ${fmtUsd(exit.receivedUsd)}, ${fmtPct(lossPct)} under the market price.`,
+        weight: 2,
+      });
+    }
+  }
+
   return checks;
 }
 

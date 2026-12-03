@@ -204,7 +204,7 @@ export default function NewPools() {
                               <div className="min-w-0">
                                 <p className="flex items-center gap-1.5 font-medium">
                                   <span className="max-w-36 truncate">{r.token.symbol}</span>
-                                  {sus && <Badge tone="warn">Fake liquidity?</Badge>}
+                                  {sus && <Badge tone="warn">Overstated liquidity</Badge>}
                                   {oneSided && <Badge tone="bad">No sells</Badge>}
                                 </p>
                                 <p className="truncate text-[12px] text-ink-3">

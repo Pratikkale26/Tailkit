@@ -6,7 +6,10 @@ import { TokenAvatar, TokenPicker } from "@/components/TokenPicker";
 import { Answer, Badge, CopyButton, ErrorState, ExternalLink, LoadingRows, Panel, ShareButton, ShowData, Sparkline, Stat, Toggle, cx } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { credibleLiquidity, getHoldersChart, isSuspiciousPool, mainPool, getToken, getTokenInfo, getTokenPools, getTopHolders, type Holder, type HolderPoint, type Pool, type TokenInfo, type TokenSummary } from "@/lib/onchain";
-import { runChecks, verdict, type Check } from "@/lib/risk";
+import { runChecks, verdict, type Check, type ExitTest } from "@/lib/risk";
+import { getQuote } from "@/lib/jupiter";
+import { PublicKey, type Connection } from "@solana/web3.js";
+import { useConnection } from "@solana/wallet-adapter-react";
 import { isSolAddress, pct, short, usd, ago } from "@/lib/cg";
 
 type Report = {
@@ -15,16 +18,46 @@ type Report = {
   holders?: Holder[];
   pools?: Pool[];
   chart?: HolderPoint[];
+  exit?: ExitTest;
+  depth?: ExitTest;
+  /** Mint/freeze authority read from the mint account itself. */
+  chainAuth?: { mint: boolean; freeze: boolean };
   failed: string[];
 };
 
-async function loadReport(address: string): Promise<Report> {
-  const [token, info, holders, pools, chart] = await Promise.allSettled([
+const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+const EXIT_USD = 500;
+const DEPTH_USD = 10_000;
+
+/** Sell a fixed dollar amount into USDC via a live Jupiter quote. USDC itself is skipped. */
+async function exitTest(t: TokenSummary, sizeUsd = EXIT_USD): Promise<ExitTest | undefined> {
+  if (!t.priceUsd || !t.decimals || t.address === USDC) return undefined;
+  const raw = BigInt(Math.max(1, Math.floor((sizeUsd / t.priceUsd) * 10 ** t.decimals)));
+  try {
+    const q = await getQuote(t.address, raw, { outputMint: USDC, slippageBps: 100 });
+    const receivedUsd = Number(q.outAmount) / 1e6;
+    return { sizeUsd, ok: true, receivedUsd, loss: 1 - receivedUsd / sizeUsd };
+  } catch (e) {
+    return { sizeUsd, ok: false, error: e instanceof Error ? e.message : String(e) };
+  }
+}
+
+async function chainAuthority(connection: Connection, mint: string) {
+  const acc = await connection.getParsedAccountInfo(new PublicKey(mint));
+  const data = acc.value?.data;
+  if (!data || !("parsed" in data) || data.parsed?.type !== "mint") return undefined;
+  const info = data.parsed.info as { mintAuthority: string | null; freezeAuthority: string | null };
+  return { mint: !!info.mintAuthority, freeze: !!info.freezeAuthority };
+}
+
+async function loadReport(address: string, connection: Connection): Promise<Report> {
+  const [token, info, holders, pools, chart, auth] = await Promise.allSettled([
     getToken(address),
     getTokenInfo(address),
     getTopHolders(address),
     getTokenPools(address),
     getHoldersChart(address, "30"),
+    chainAuthority(connection, address),
   ]);
   const val = <T,>(r: PromiseSettledResult<T>) => (r.status === "fulfilled" ? r.value : undefined);
   const failed = [
@@ -35,13 +68,22 @@ async function loadReport(address: string): Promise<Report> {
     chart.status === "rejected" && "holder history",
   ].filter(Boolean) as string[];
   if (token.status === "rejected" && info.status === "rejected") throw new Error("Coingecko has no data for this address. Check it's a Solana token mint, not a wallet.");
-  return { token: val(token), info: val(info), holders: val(holders), pools: val(pools), chart: val(chart), failed };
+  const chainAuth = val(auth);
+  const tokenInfo = val(info);
+  // The chain is the source of truth for authorities; Coingecko is sometimes "unknown".
+  if (tokenInfo && chainAuth) {
+    tokenInfo.mintAuthority = chainAuth.mint ? "yes" : "no";
+    tokenInfo.freezeAuthority = chainAuth.freeze ? "yes" : "no";
+  }
+  const [exit, depth] = token.status === "fulfilled" ? await Promise.all([exitTest(token.value), exitTest(token.value, DEPTH_USD)]) : [undefined, undefined];
+  return { token: val(token), info: tokenInfo, holders: val(holders), pools: val(pools), chart: val(chart), exit, depth, chainAuth, failed };
 }
 
 export default function TokenCheck() {
+  const { connection } = useConnection();
   const [token, setToken] = useQueryState("token");
   const valid = isSolAddress(token);
-  const { data, error, loading, retry } = useFetch(valid ? `check:${token}` : null, () => loadReport(token));
+  const { data, error, loading, retry } = useFetch(valid ? `check:${token}` : null, () => loadReport(token, connection));
 
   return (
     <div className="flex flex-col gap-6">
@@ -63,7 +105,7 @@ const LEVEL = {
 
 function ReportView({ address, r }: { address: string; r: Report }) {
   const [showPassed, setShowPassed] = useState(true);
-  const checks = runChecks({ token: r.token, info: r.info, pools: r.pools, holders: r.chart });
+  const checks = runChecks({ token: r.token, info: r.info, pools: r.pools, holders: r.chart, exit: r.exit, depth: r.depth });
   const v = verdict(checks);
   const L = LEVEL[v.level];
   const t = r.token;
@@ -117,7 +159,16 @@ function ReportView({ address, r }: { address: string; r: Report }) {
         <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-3 lg:grid-cols-6">
           <Stat label="Price" value={usd(t.priceUsd)} sub={topPool ? `${pct(topPool.change24h)} 24h` : undefined} tone={topPool ? (topPool.change24h >= 0 ? "good" : "bad") : undefined} />
           <Stat label="Market cap" value={t.marketCapUsd ? usd(t.marketCapUsd, { compact: true }) : "—"} sub={`FDV ${usd(t.fdvUsd, { compact: true })}`} />
-          <Stat label="Liquidity" value={usd(liquidity, { compact: true })} />
+          {liquidity === 0 && r.pools?.some((p) => isSuspiciousPool(p)) ? (
+            <Stat
+              label="Liquidity"
+              value="Overstated"
+              tone="warn"
+              sub={r.depth?.ok ? `$10k sale loses ${Math.max(0, r.depth.loss * 100).toFixed(1)}%` : `reported ${usd(r.pools.reduce((s, p) => s + p.reserveUsd, 0), { compact: true })}`}
+            />
+          ) : (
+            <Stat label="Liquidity" value={usd(liquidity, { compact: true })} />
+          )}
           <Stat label="Volume 24h" value={usd(t.volume24h, { compact: true })} />
           <Stat label="Holders" value={r.info?.holderCount?.toLocaleString() ?? "—"} />
           <Stat label="Pools" value={r.pools?.length ?? "—"} />
@@ -178,7 +229,7 @@ function ReportView({ address, r }: { address: string; r: Report }) {
                       <div className="min-w-0">
                         <p className="flex items-center gap-1.5 truncate">
                           {p.name}
-                          {isSuspiciousPool(p) && <Badge tone="warn">Unbelievable liquidity</Badge>}
+                          {isSuspiciousPool(p) && <Badge tone="warn">Overstated liquidity</Badge>}
                         </p>
                         <p className="text-[12px] text-ink-3">
                           {p.dex}
