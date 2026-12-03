@@ -176,6 +176,29 @@ export function parsePool(p: JsonApiList<Record<string, unknown>>["data"][number
   };
 }
 
+/**
+ * Pools can report fake reserves: a scam token priced at its own made-up value and paired
+ * with SOL shows "$2B liquidity" with almost no trading. Real pools turn over a meaningful
+ * share of their reserve; brand-new giant pools with little volume are not credible.
+ */
+export function isSuspiciousPool(p: Pick<Pool, "reserveUsd" | "volume24h" | "createdAt">, now = Date.now()) {
+  if (p.reserveUsd <= 1_000_000) return false;
+  const ageDays = p.createdAt ? (now - Date.parse(p.createdAt)) / 86_400_000 : Infinity;
+  const reservePerVolume = p.reserveUsd / Math.max(1, p.volume24h);
+  return (ageDays < 30 && reservePerVolume > 20) || reservePerVolume > 1000;
+}
+
+export function credibleLiquidity(pools: Pool[]) {
+  return pools.filter((p) => !isSuspiciousPool(p)).reduce((s, p) => s + p.reserveUsd, 0);
+}
+
+/** The deepest pool whose liquidity is believable (falls back to the busiest if none are). */
+export function mainPool(pools: Pool[]): Pool | undefined {
+  const ok = pools.filter((p) => !isSuspiciousPool(p));
+  if (ok.length) return [...ok].sort((a, b) => b.reserveUsd - a.reserveUsd)[0];
+  return [...pools].sort((a, b) => b.volume24h - a.volume24h)[0];
+}
+
 export async function getTokenPools(address: string): Promise<Pool[]> {
   const r = await cg<JsonApiList<Record<string, unknown>>>(`onchain/networks/solana/tokens/${address}/pools`, { page: 1 });
   return r.data.map((p) => parsePool(p, address));

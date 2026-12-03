@@ -1,4 +1,4 @@
-import type { HolderPoint, Pool, TokenInfo, TokenSummary } from "./onchain";
+import { credibleLiquidity, isSuspiciousPool, type HolderPoint, type Pool, type TokenInfo, type TokenSummary } from "./onchain";
 
 export type CheckStatus = "pass" | "warn" | "fail" | "unknown";
 export type Check = { id: string; label: string; status: CheckStatus; detail: string; weight: number };
@@ -6,7 +6,7 @@ export type Verdict = { level: "low" | "medium" | "high" | "unknown"; reasons: C
 
 const plural = (n: number, unit: string) => `${n.toLocaleString()} ${unit}${n === 1 ? "" : "s"}`;
 const fmtPct = (n: number) => `${n.toFixed(n < 10 ? 1 : 0)}%`;
-const fmtUsd = (n: number) => (n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}k` : `$${n.toFixed(0)}`);
+const fmtUsd = (n: number) => (n >= 1e9 ? `$${(n / 1e9).toFixed(1)}B` : n >= 1e6 ? `$${(n / 1e6).toFixed(1)}M` : n >= 1e3 ? `$${(n / 1e3).toFixed(1)}k` : `$${n.toFixed(0)}`);
 
 export function runChecks(input: { token?: TokenSummary; info?: TokenInfo; pools?: Pool[]; holders?: HolderPoint[]; now?: number }): Check[] {
   const { token, info, pools, holders } = input;
@@ -71,8 +71,18 @@ export function runChecks(input: { token?: TokenSummary; info?: TokenInfo; pools
   }
 
   // 7. Liquidity depth
-  // Prefer the token-level total: the pools list is only the first page.
-  const liq = token?.liquidityUsd || (pools && pools.length ? pools.reduce((s, p) => s + p.reserveUsd, 0) : undefined);
+  // Count only pools with believable reserves; Coingecko's token total includes fake ones.
+  const liq = pools && pools.length ? credibleLiquidity(pools) : token?.liquidityUsd;
+  const fake = (pools ?? []).filter((p) => isSuspiciousPool(p));
+  if (fake.length) {
+    checks.push({
+      id: "fake-liquidity",
+      label: "Pools with unbelievable liquidity",
+      status: fake.length === pools!.length ? "fail" : "warn",
+      detail: `${plural(fake.length, "pool")} report${fake.length === 1 ? "s" : ""} far more liquidity than ${fake.length === 1 ? "its" : "their"} trading supports (${fmtUsd(fake[0].reserveUsd)} with ${fmtUsd(fake[0].volume24h)} traded in 24h). That's typical of a token priced at a made-up value; ${fake.length === 1 ? "it's" : "they're"} ignored below.`,
+      weight: 2,
+    });
+  }
   if (liq != null) {
     checks.push({
       id: "liquidity",

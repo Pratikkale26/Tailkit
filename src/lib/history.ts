@@ -1,5 +1,5 @@
 import { cg, num } from "./cg";
-import { getTokenPools, type TokenSummary } from "./onchain";
+import { getTokenPools, mainPool, type TokenSummary } from "./onchain";
 
 export type PricePoint = { t: number; p: number }; // t in ms
 
@@ -23,7 +23,7 @@ export async function getDailyPrices(token: Pick<TokenSummary, "address" | "coin
     }
   }
   const pools = await getTokenPools(token.address);
-  const top = [...pools].sort((a, b) => b.reserveUsd - a.reserveUsd)[0];
+  const top = mainPool(pools);
   if (!top) throw new Error("No trading pools found for this token, so there's no price history.");
   const days = Math.min(1000, Math.max(2, Math.ceil((Date.now() - fromMs) / 86_400_000) + 1));
   const r = await cg<{ data: { attributes: { ohlcv_list: number[][] } } }>(`onchain/networks/solana/pools/${top.address}/ohlcv/day`, {

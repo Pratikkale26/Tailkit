@@ -5,7 +5,7 @@ import { CheckCircle2, CircleHelp, ShieldAlert, TriangleAlert, XCircle } from "l
 import { TokenAvatar, TokenPicker } from "@/components/TokenPicker";
 import { Answer, Badge, CopyButton, ErrorState, ExternalLink, LoadingRows, Panel, ShareButton, ShowData, Sparkline, Stat, Toggle, cx } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
-import { getHoldersChart, getToken, getTokenInfo, getTokenPools, getTopHolders, type Holder, type HolderPoint, type Pool, type TokenInfo, type TokenSummary } from "@/lib/onchain";
+import { credibleLiquidity, getHoldersChart, isSuspiciousPool, mainPool, getToken, getTokenInfo, getTokenPools, getTopHolders, type Holder, type HolderPoint, type Pool, type TokenInfo, type TokenSummary } from "@/lib/onchain";
 import { runChecks, verdict, type Check } from "@/lib/risk";
 import { isSolAddress, pct, short, usd, ago } from "@/lib/cg";
 
@@ -67,9 +67,9 @@ function ReportView({ address, r }: { address: string; r: Report }) {
   const v = verdict(checks);
   const L = LEVEL[v.level];
   const t = r.token;
-  const topPool = r.pools?.slice().sort((a, b) => b.reserveUsd - a.reserveUsd)[0];
+  const topPool = r.pools ? mainPool(r.pools) : undefined;
   const symbol = t?.symbol ?? "this token";
-  const liquidity = t?.liquidityUsd || (r.pools ?? []).reduce((s, p) => s + p.reserveUsd, 0);
+  const liquidity = r.pools?.length ? credibleLiquidity(r.pools) : (t?.liquidityUsd ?? 0);
 
   return (
     <div className="flex flex-col gap-5">
@@ -171,12 +171,15 @@ function ReportView({ address, r }: { address: string; r: Report }) {
               <ul className="divide-y divide-line">
                 {r.pools
                   .slice()
-                  .sort((a, b) => b.reserveUsd - a.reserveUsd)
+                  .sort((a, b) => Number(isSuspiciousPool(a)) - Number(isSuspiciousPool(b)) || b.reserveUsd - a.reserveUsd)
                   .slice(0, 6)
                   .map((p) => (
                     <li key={p.address} className="flex items-center gap-3 px-4 py-2 text-sm">
                       <div className="min-w-0">
-                        <p className="truncate">{p.name}</p>
+                        <p className="flex items-center gap-1.5 truncate">
+                          {p.name}
+                          {isSuspiciousPool(p) && <Badge tone="warn">Unbelievable liquidity</Badge>}
+                        </p>
                         <p className="text-[12px] text-ink-3">
                           {p.dex}
                           {p.createdAt && ` · ${ago(p.createdAt)} old`}
