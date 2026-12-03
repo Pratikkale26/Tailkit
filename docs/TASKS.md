@@ -39,7 +39,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 
 - [x] T26 Token Check: read mint/freeze authority on-chain (Coingecko returned "unknown" for some tokens)
 - [x] T27 "Fake pools" are really overstated, not empty: measure depth with a live $10k sale quote instead of declaring $0
-- [ ] T28 Loss report "Sell / No market" column still uses reported reserve; reuse the live exit quotes
+- [x] T28 Loss report "Sell / No market" column still uses reported reserve; reuse the live exit quotes
 - [x] T29 Jupiter lite-api rate limits: measure and add backoff/retry on 429 (now up to ~60 quotes per Cleanup scan)
 
 ## Known facts (verified)

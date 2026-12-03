@@ -9,9 +9,10 @@ import { short } from "@/lib/cg";
 import { money } from "@/lib/fx";
 import { buildLossRows, COUNTRY_NOTES, type Country, type LossRow } from "@/lib/xray";
 import type { XrayData } from "./Tool";
+import type { Exit } from "./exits";
 import { exportLossCsv, exportLossPdf, type ReportInput } from "./loss-export";
 
-export function LossReportTab({ d }: { d: XrayData }) {
+export function LossReportTab({ d, exits }: { d: XrayData; exits: { data?: Map<string, Exit>; loading: boolean } }) {
   const [country, setCountry] = useState<Country>("us");
   const [currency, setCurrency] = useState("usd");
   const [preparedFor, setPreparedFor] = useState("");
@@ -23,7 +24,16 @@ export function LossReportTab({ d }: { d: XrayData }) {
   const fx = (usdAmount: number) => usdAmount * fiat.perUsd;
   const m = (usdAmount: number) => money(fx(usdAmount), fiat.code);
 
-  const open = useMemo<LossRow[]>(() => (d.pnl ? buildLossRows(d.holdings, d.pnl.tokens).filter((r) => r.unrealizedUsd != null && r.unrealizedUsd < -0.01) : []), [d]);
+  const open = useMemo<LossRow[]>(() => {
+    if (!d.pnl) return [];
+    return buildLossRows(d.holdings, d.pnl.tokens)
+      .filter((r) => r.unrealizedUsd != null && r.unrealizedUsd < -0.01)
+      .map((r) => {
+        // Prefer a measured sell quote over reported liquidity.
+        const e = exits.data?.get(r.mint);
+        return e ? { ...r, sellable: e.ok } : r;
+      });
+  }, [d, exits.data]);
   const realized = useMemo(() => (d.pnl ? d.pnl.tokens.filter((t) => t.realizedUsd < -0.01).sort((a, b) => a.realizedUsd - b.realizedUsd) : []), [d]);
 
   if (!d.pnl) return <ErrorState title="A loss report needs trade history, which isn't available for this wallet" message={d.pnlError} />;
@@ -157,7 +167,9 @@ export function LossReportTab({ d }: { d: XrayData }) {
                       <td className="num py-2.5 pl-4 text-right">{m(r.costBasisUsd ?? 0)}</td>
                       <td className="num py-2.5 pl-4 text-right">{m(r.valueUsd)}</td>
                       <td className="num py-2.5 pl-4 text-right text-danger">{m(r.unrealizedUsd ?? 0)}</td>
-                      <td className="py-2.5 pr-4 pl-4">{r.sellable ? <Badge tone="good">Sell</Badge> : <Badge tone="warn">No market</Badge>}</td>
+                      <td className="py-2.5 pr-4 pl-4">
+                        {exits.loading && !exits.data?.has(r.mint) ? <Badge>Checking…</Badge> : r.sellable ? <Badge tone="good">Sell</Badge> : <Badge tone="warn">No market</Badge>}
+                      </td>
                     </tr>
                   );
                 })}

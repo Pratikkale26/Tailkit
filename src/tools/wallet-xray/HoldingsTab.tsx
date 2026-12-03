@@ -5,37 +5,13 @@ import Link from "next/link";
 import { TokenAvatar } from "@/components/TokenPicker";
 import { Answer, Badge, CopyButton, EmptyState, Notice, Panel, Segmented, Stat, Toggle, cx } from "@/components/ui";
 import { pct, short, usd } from "@/lib/cg";
-import { useFetch } from "@/lib/hooks";
-import { getQuote } from "@/lib/jupiter";
-import { mapLimit } from "@/lib/async";
+import type { Exit } from "./exits";
 import type { XrayData } from "./Tool";
 
 type Liq = "deep" | "thin" | "hard" | "none" | "checking";
 const LIQ_LABEL: Record<Liq, string> = { deep: "Sellable", thin: "Thin market", hard: "Hard to sell", none: "No market", checking: "Checking…" };
 const LIQ_TONE: Record<Liq, "good" | "warn" | "bad" | "neutral"> = { deep: "good", thin: "warn", hard: "bad", none: "bad", checking: "neutral" };
 const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
-const MAX_QUOTES = 40;
-
-type Exit = { ok: true; usd: number; loss: number } | { ok: false };
-
-/** Live quotes to sell each holding (≥ $1) into USDC: what the wallet is really worth in cash. */
-async function quoteExits(d: XrayData): Promise<Map<string, Exit>> {
-  const items = d.holdings
-    .filter((h) => !h.native && h.mint !== USDC && h.balance > 0 && (h.valueUsd ?? 0) >= 1 && d.meta.get(h.mint)?.decimals != null)
-    .slice(0, MAX_QUOTES);
-  const res = await mapLimit(items, 4, (h) => {
-    const dec = d.meta.get(h.mint)!.decimals;
-    return getQuote(h.mint, BigInt(Math.floor(h.balance * 10 ** dec)), { outputMint: USDC, slippageBps: 100 });
-  });
-  const out = new Map<string, Exit>();
-  res.forEach((r, i) => {
-    const h = items[i];
-    if (r.status === "rejected") return out.set(h.mint, { ok: false });
-    const usdOut = Number(r.value.outAmount) / 1e6;
-    out.set(h.mint, { ok: true, usd: usdOut, loss: h.valueUsd ? 1 - usdOut / h.valueUsd : 0 });
-  });
-  return out;
-}
 
 const liqOf = (e: Exit | undefined, native: boolean, mint: string, value: number | null): Liq => {
   if (native || mint === USDC) return "deep";
@@ -45,10 +21,9 @@ const liqOf = (e: Exit | undefined, native: boolean, mint: string, value: number
   return e.loss < 0.03 ? "deep" : e.loss < 0.25 ? "thin" : "hard";
 };
 
-export function HoldingsTab({ d }: { d: XrayData }) {
+export function HoldingsTab({ d, exits }: { d: XrayData; exits: { data?: Map<string, Exit>; loading: boolean } }) {
   const [hideSmall, setHideSmall] = useState(true);
   const [sort, setSort] = useState<"value" | "change">("value");
-  const exits = useFetch(`exits:${d.address}`, () => quoteExits(d));
 
   const rows = useMemo(() => {
     return d.holdings

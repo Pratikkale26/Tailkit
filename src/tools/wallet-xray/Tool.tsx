@@ -12,6 +12,7 @@ import { HoldingsTab } from "./HoldingsTab";
 import { PnlTab } from "./PnlTab";
 import { GraveyardTab } from "./GraveyardTab";
 import { LossReportTab } from "./LossReportTab";
+import { quoteExits } from "./exits";
 
 export type XrayData = {
   address: string;
@@ -50,6 +51,8 @@ export default function WalletXray() {
   const [tab, setTab] = useQueryState("tab", "holdings");
   const valid = isSolAddress(wallet);
   const { data, error, loading, retry } = useFetch(valid ? `xray:${wallet}` : null, () => load(wallet));
+  // Live sell quotes for every holding worth $1+, shared by Holdings and the Loss report.
+  const exits = useFetch(data ? `exits:${data.address}` : null, () => quoteExits(data!));
 
   return (
     <div className="flex flex-col gap-6">
@@ -77,13 +80,14 @@ export default function WalletXray() {
             />
             <ShareButton />
           </div>
-          {tab === "pnl" ? <PnlTab d={data} /> : tab === "graveyard" ? <GraveyardTab d={data} /> : tab === "loss" ? <LossReportTab d={data} /> : <HoldingsTab d={data} />}
+          {tab === "pnl" ? <PnlTab d={data} /> : tab === "graveyard" ? <GraveyardTab d={data} /> : tab === "loss" ? <LossReportTab d={data} exits={exits} /> : <HoldingsTab d={data} exits={exits} />}
           <ShowData
             sources={[
               `/onchain/wallets/${data.address}/balances?networks=solana&sort=value_usd_desc&per_page=100`,
               `/onchain/wallets/${data.address}/pnl?networks=solana&per_page=300`,
               "/onchain/networks/solana/tokens/multi/{mints}",
               "/exchange_rates",
+              "Jupiter lite-api /swap/v1/quote (sell each holding into USDC)",
             ]}
           />
         </div>
