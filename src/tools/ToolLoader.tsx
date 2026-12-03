@@ -15,6 +15,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "if-i-had-bought": dynamic(() => import("./if-i-had-bought/Tool"), { loading }),
   "impermanent-loss": dynamic(() => import("./impermanent-loss/Tool"), { loading }),
   "can-i-sell": dynamic(() => import("./can-i-sell/Tool"), { loading }),
+  "new-pools": dynamic(() => import("./new-pools/Tool"), { loading }),
 };
 
 export function ToolLoader({ slug }: { slug: string }) {

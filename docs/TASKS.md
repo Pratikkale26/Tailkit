@@ -17,7 +17,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T9 Can I Sell? (exit liquidity)
 - [x] T10 Wallet Cleanup ★ — scan, classify, per-row selection, filters, burn/close/sell, batching, simulation, receipts
 - [x] T11 Wallet X-Ray + Loss Report ★ — holdings, PnL, graveyard, PDF + CSV export
-- [ ] T12 New Pools Radar
+- [x] T12 New Pools Radar
 - [ ] T13 Tokenized Stocks vs Real
 - [ ] T14 Payment Request (Solana Pay)
 
