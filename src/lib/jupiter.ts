@@ -22,7 +22,12 @@ export async function getQuote(inputMint: string, amountRaw: bigint | string, op
     slippageBps: String(opts.slippageBps ?? 300),
     restrictIntermediateTokens: "true",
   });
-  const res = await fetch(`${JUP}/quote?${qs}`);
+  let res = await fetch(`${JUP}/quote?${qs}`);
+  // Back off and retry if Jupiter rate-limits us (shared IPs can hit it).
+  for (let attempt = 1; res.status === 429 && attempt <= 3; attempt++) {
+    await new Promise((r) => setTimeout(r, 800 * attempt));
+    res = await fetch(`${JUP}/quote?${qs}`);
+  }
   const body = await res.json().catch(() => ({}));
   if (!res.ok || body.error) throw new Error(body.error ?? `No route found (${res.status})`);
   return body as JupQuote;

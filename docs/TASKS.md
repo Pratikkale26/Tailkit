@@ -40,9 +40,10 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T26 Token Check: read mint/freeze authority on-chain (Coingecko returned "unknown" for some tokens)
 - [x] T27 "Fake pools" are really overstated, not empty: measure depth with a live $10k sale quote instead of declaring $0
 - [ ] T28 Loss report "Sell / No market" column still uses reported reserve; reuse the live exit quotes
-- [ ] T29 Jupiter lite-api rate limits: measure and add backoff/retry on 429 (now up to ~60 quotes per Cleanup scan)
+- [x] T29 Jupiter lite-api rate limits: measure and add backoff/retry on 429 (now up to ~60 quotes per Cleanup scan)
 
 ## Known facts (verified)
+- Jupiter lite-api: 80 quotes in 4s from one IP all returned 200 (3 Dec); retry with backoff on 429 anyway
 - A pool flagged as overstated ($2B reported) still absorbed a $50k sale at 2.3% loss; $500k found no route → reserves overstate, measured quotes tell the truth
 - Mainnet has version-1 transactions: getTransaction must pass maxSupportedTransactionVersion: 1 or the RPC rejects them (verified on real wallet history)
 - Coingecko megafilter `checks=no_honeypot` returns 0 results on Solana → mint/freeze checked on-chain instead
