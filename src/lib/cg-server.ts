@@ -25,7 +25,7 @@ const ROUTES: { re: RegExp; ttl: number }[] = [
   { re: /^onchain\/pools\/megafilter$/, ttl: 60 },
   { re: /^onchain\/search\/pools$/, ttl: 300 },
   { re: new RegExp(`^onchain/wallets/${ADDR}/(balances|pnl)$`), ttl: 60 },
-  { re: /^rwas(\/[a-z0-9-]+)*$/, ttl: 300 },
+  { re: /^rwas(\/[a-z0-9_-]+)*$/, ttl: 300 },
 ];
 
 export function routeTtl(path: string): number | null {

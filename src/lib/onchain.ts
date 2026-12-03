@@ -43,7 +43,7 @@ export async function getToken(address: string): Promise<TokenSummary> {
   };
 }
 
-export type TokenMeta = { address: string; name: string; symbol: string; decimals: number; image?: string; priceUsd: number | null; liquidityUsd: number | null };
+export type TokenMeta = { address: string; name: string; symbol: string; decimals: number; image?: string; priceUsd: number | null; liquidityUsd: number | null; volume24h: number | null };
 
 /** Name, symbol, logo, price and liquidity for many tokens, 50 per request. */
 export async function getTokensMeta(addresses: string[], maxBatches = 20): Promise<Map<string, TokenMeta>> {
@@ -65,6 +65,7 @@ export async function getTokensMeta(addresses: string[], maxBatches = 20): Promi
         image: img && img !== "missing.png" ? img : undefined,
         priceUsd: a.price_usd == null ? null : num(a.price_usd),
         liquidityUsd: a.total_reserve_in_usd == null ? null : num(a.total_reserve_in_usd),
+        volume24h: (a.volume_usd as Record<string, unknown> | undefined)?.h24 == null ? null : num((a.volume_usd as Record<string, unknown>).h24),
       });
     }
   }
