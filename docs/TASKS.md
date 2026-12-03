@@ -23,7 +23,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 
 ## Production
 - [ ] T15 Per-IP rate limit on proxy, SEO metadata + sitemap, OG image
-- [ ] T16 Unit tests (maths, classification, safety guards) + GitHub Actions CI
+- [x] T16 Unit tests (maths, classification, safety guards) + GitHub Actions CI
 - [ ] T17 README (setup, Coingecko usage, Solana usage, screenshots)
 
 ## Found while building (added as discovered)
@@ -43,6 +43,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T29 Jupiter lite-api rate limits: measure and add backoff/retry on 429 (now up to ~60 quotes per Cleanup scan)
 
 ## Known facts (verified)
+- A fresh clone needs `next typegen` before `tsc` (PageProps/RouteContext are generated globals); CI steps verified in a clean clone with no keys
 - Jupiter lite-api: 80 quotes in 4s from one IP all returned 200 (3 Dec); retry with backoff on 429 anyway
 - A pool flagged as overstated ($2B reported) still absorbed a $50k sale at 2.3% loss; $500k found no route → reserves overstate, measured quotes tell the truth
 - Mainnet has version-1 transactions: getTransaction must pass maxSupportedTransactionVersion: 1 or the RPC rejects them (verified on real wallet history)
