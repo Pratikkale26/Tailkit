@@ -164,7 +164,7 @@ function ReportView({ address, r }: { address: string; r: Report }) {
               label="Liquidity"
               value="Overstated"
               tone="warn"
-              sub={r.depth?.ok ? `$10k sale loses ${Math.max(0, r.depth.loss * 100).toFixed(1)}%` : `reported ${usd(r.pools.reduce((s, p) => s + p.reserveUsd, 0), { compact: true })}`}
+              sub={r.depth?.ok ? (r.depth.loss <= 0 ? "$10k sale at full price" : `$10k sale loses ${(r.depth.loss * 100).toFixed(1)}%`) : `reported ${usd(r.pools.reduce((s, p) => s + p.reserveUsd, 0), { compact: true })}`}
             />
           ) : (
             <Stat label="Liquidity" value={usd(liquidity, { compact: true })} />

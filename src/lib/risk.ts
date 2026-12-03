@@ -103,7 +103,7 @@ export function runChecks(input: {
       label: !depth.ok ? "Can't absorb a larger sale" : lossPct > 10 ? "Shallow market" : lossPct > 3 ? "Moderate depth" : "Real depth confirmed",
       status: !depth.ok || lossPct > 10 ? "fail" : lossPct > 3 ? "warn" : "pass",
       detail: depth.ok
-        ? `Measured, not reported: selling ${fmtUsd(depth.sizeUsd)} would return ${fmtUsd(depth.receivedUsd)} (${fmtPct(lossPct)} lost to price impact).`
+        ? `Measured, not reported: selling ${fmtUsd(depth.sizeUsd)} would return ${fmtUsd(depth.receivedUsd)} (${depth.loss <= 0 ? "at or above the listed price" : `${fmtPct(lossPct)} lost to price impact`}).`
         : `No route can sell ${fmtUsd(depth.sizeUsd)} of it (${depth.error}).`,
       weight: 2,
     });
@@ -185,7 +185,7 @@ export function runChecks(input: {
         id: "exit",
         label: lossPct > 10 ? "Selling costs a lot" : lossPct > 3 ? "Selling is expensive" : "Sells cleanly",
         status: lossPct > 10 ? "fail" : lossPct > 3 ? "warn" : "pass",
-        detail: `A live quote to sell ${size} returns ${fmtUsd(exit.receivedUsd)}, ${fmtPct(lossPct)} under the market price.`,
+        detail: `A live quote to sell ${size} returns ${fmtUsd(exit.receivedUsd)}, ${exit.loss <= 0 ? "at or above the listed price" : `${fmtPct(lossPct)} under the market price`}.`,
         weight: 2,
       });
     }

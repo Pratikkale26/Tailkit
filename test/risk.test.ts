@@ -75,6 +75,11 @@ describe("runChecks + verdict", () => {
     expect(at(0.05)).toBe("warn");
     expect(at(0.2)).toBe("fail");
   });
+  it("doesn't call a quote above the listed price a loss", () => {
+    const c = runChecks({ exit: { sizeUsd: 500, ok: true, receivedUsd: 505, loss: -0.01 }, now: NOW }).find((x) => x.id === "exit")!;
+    expect(c.status).toBe("pass");
+    expect(c.detail).toMatch(/at or above the listed price/);
+  });
   it("buys with zero sells is flagged as a likely honeypot", () => {
     const c = runChecks({ pools: [pool({ buys24h: 150, sells24h: 0 })], now: NOW });
     expect(c.find((x) => x.id === "pressure")?.status).toBe("fail");
