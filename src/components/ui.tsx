@@ -111,7 +111,7 @@ export function Badge({ tone = "neutral", children, className }: { tone?: "neutr
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="tablist" className="flex gap-1 overflow-x-auto border-b border-line">
+    <div role="tablist" className="no-scrollbar flex overflow-x-auto border-b border-line sm:gap-1">
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -119,7 +119,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
           aria-selected={value === t.id}
           onClick={() => onChange(t.id)}
           className={cx(
-            "-mb-px border-b-2 px-3 py-2 text-sm font-medium whitespace-nowrap transition-colors",
+            "-mb-px shrink-0 border-b-2 px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-3 sm:text-sm",
             value === t.id ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink",
           )}
         >

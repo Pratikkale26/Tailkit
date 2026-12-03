@@ -148,7 +148,7 @@ export default function NewPools() {
             <Toggle checked={revoked === "1"} onChange={(v) => setRevoked(v ? "1" : "0")} label="Mint & freeze revoked" hint="Checked on-chain" />
             <Toggle checked={trust === "1"} onChange={(v) => setTrust(v ? "1" : "0")} label="Good trust score" />
             <Toggle checked={social === "1"} onChange={(v) => setSocial(v ? "1" : "0")} label="Has socials" />
-            <div className="ml-auto flex items-center gap-2">
+            <div className="flex w-full items-center justify-between gap-2 sm:ml-auto sm:w-auto">
               <Toggle checked={live} onChange={setLive} label="Auto-refresh" hint="Every minute" />
               <ShareButton />
             </div>

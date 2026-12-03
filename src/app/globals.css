@@ -123,3 +123,7 @@ body {
 .wallet-adapter-modal-list-more svg {
   fill: var(--ink-2) !important;
 }
+
+/* Horizontal tab strips scroll by swipe without a visible bar. */
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
