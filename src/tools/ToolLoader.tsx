@@ -10,6 +10,7 @@ const loading = () => <LoadingRows rows={3} />;
 const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "token-check": dynamic(() => import("./token-check/Tool"), { loading }),
   "wallet-cleanup": dynamic(() => import("./wallet-cleanup/Tool"), { loading }),
+  "wallet-xray": dynamic(() => import("./wallet-xray/Tool"), { loading }),
 };
 
 export function ToolLoader({ slug }: { slug: string }) {

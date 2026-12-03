@@ -1,0 +1,133 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import Link from "next/link";
+import { TokenAvatar } from "@/components/TokenPicker";
+import { Answer, Badge, CopyButton, EmptyState, Notice, Panel, Segmented, Stat, Toggle, cx } from "@/components/ui";
+import { pct, short, usd } from "@/lib/cg";
+import type { XrayData } from "./Tool";
+
+type Liq = "deep" | "thin" | "none";
+const liq = (reserve: number | null, value: number | null): Liq => {
+  if (reserve == null || reserve < 1_000) return "none";
+  if (value != null && value > reserve * 0.02) return "thin"; // selling would move the price by more than ~2%
+  return reserve >= 50_000 ? "deep" : "thin";
+};
+const LIQ_LABEL: Record<Liq, string> = { deep: "Sellable", thin: "Thin market", none: "No market" };
+
+export function HoldingsTab({ d }: { d: XrayData }) {
+  const [hideSmall, setHideSmall] = useState(true);
+  const [sort, setSort] = useState<"value" | "change">("value");
+
+  const rows = useMemo(() => {
+    return d.holdings
+      .filter((h) => h.balance > 0)
+      .map((h) => ({ ...h, image: d.meta.get(h.mint)?.image, liq: h.native ? ("deep" as Liq) : liq(h.reserveUsd, h.valueUsd) }))
+      .sort((a, b) => (sort === "value" ? (b.valueUsd ?? -1) - (a.valueUsd ?? -1) : (a.change24h ?? 0) - (b.change24h ?? 0)));
+  }, [d, sort]);
+
+  const shown = hideSmall ? rows.filter((r) => (r.valueUsd ?? 0) >= 1) : rows;
+  const stuck = rows.filter((r) => r.liq === "none" && (r.valueUsd ?? 0) > 0);
+  const stuckUsd = stuck.reduce((s, r) => s + (r.valueUsd ?? 0), 0);
+  const sellableUsd = rows.filter((r) => r.liq !== "none").reduce((s, r) => s + (r.valueUsd ?? 0), 0);
+  const top = rows[0];
+  const topShare = top && d.totalUsd > 0 ? ((top.valueUsd ?? 0) / d.totalUsd) * 100 : 0;
+  const changeUsd = rows.reduce((s, r) => s + (r.valueUsd != null && r.change24h != null ? r.valueUsd - r.valueUsd / (1 + r.change24h / 100) : 0), 0);
+
+  if (!rows.length) return <EmptyState title="This wallet holds nothing on Solana" />;
+
+  return (
+    <div className="flex flex-col gap-5">
+      <Answer>
+        Worth {usd(d.totalUsd)} across {rows.length} token{rows.length > 1 ? "s" : ""}
+        {stuckUsd >= 1 ? `, but ${usd(stuckUsd)} of it has no market to sell into.` : "."}
+      </Answer>
+      <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+        <Stat label="Total value" value={usd(d.totalUsd)} />
+        <Stat label="24h change" value={`${changeUsd >= 0 ? "+" : "−"}${usd(Math.abs(changeUsd))}`} tone={changeUsd >= 0 ? "good" : "bad"} />
+        <Stat label="Actually sellable" value={usd(sellableUsd)} sub="in pools over $1k" />
+        <Stat label="Biggest position" value={top ? top.symbol : "—"} sub={top ? `${topShare.toFixed(0)}% of the wallet` : undefined} />
+      </div>
+      {d.truncated && <Notice tone="neutral">Showing the 1,000 most valuable tokens. The rest are worth less.</Notice>}
+      {stuck.length > 0 && (
+        <Notice tone="warn">
+          {stuck.length} token{stuck.length > 1 ? "s show" : " shows"} a price but {stuck.length > 1 ? "have" : "has"} under $1k of liquidity, so the listed value can&apos;t really be cashed out.{" "}
+          <Link href={`/tools/wallet-cleanup?wallet=${d.address}`} className="underline underline-offset-2">
+            Clean them up
+          </Link>
+        </Notice>
+      )}
+
+      <Panel
+        pad={false}
+        title="Holdings"
+        action={
+          <div className="flex items-center gap-3">
+            <Toggle checked={hideSmall} onChange={setHideSmall} label="Hide under $1" />
+            <Segmented
+              size="sm"
+              value={sort}
+              onChange={setSort}
+              options={[
+                { id: "value", label: "Value" },
+                { id: "change", label: "Biggest drop" },
+              ]}
+            />
+          </div>
+        }
+      >
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-[640px] text-sm">
+            <thead>
+              <tr className="border-b border-line text-left text-[12px] text-ink-3">
+                <th className="py-2 pl-4 font-medium">Token</th>
+                <th className="py-2 pl-4 text-right font-medium">Balance</th>
+                <th className="py-2 pl-4 text-right font-medium">Price</th>
+                <th className="py-2 pl-4 text-right font-medium">24h</th>
+                <th className="py-2 pl-4 text-right font-medium">Value</th>
+                <th className="py-2 pr-4 pl-4 font-medium">Market</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-line">
+              {shown.map((r) => (
+                <tr key={r.mint}>
+                  <td className="py-2.5 pl-4">
+                    <div className="flex items-center gap-2.5">
+                      <TokenAvatar src={r.image} symbol={r.symbol} size={24} />
+                      <div className="min-w-0">
+                        <p className="font-medium">{r.symbol}</p>
+                        <p className="num flex items-center text-[11px] text-ink-3">
+                          {r.native ? "Native SOL" : short(r.mint)}
+                          {!r.native && <CopyButton text={r.mint} label="mint" className="ml-1" />}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="num py-2.5 pl-4 text-right">{r.balance.toLocaleString(undefined, { maximumFractionDigits: 4 })}</td>
+                  <td className="num py-2.5 pl-4 text-right">{r.priceUsd == null ? "—" : usd(r.priceUsd)}</td>
+                  <td className={cx("num py-2.5 pl-4 text-right", (r.change24h ?? 0) <= -0.05 ? "text-danger" : (r.change24h ?? 0) >= 0.05 ? "text-accent" : "text-ink-3")}>{r.change24h == null ? "—" : Math.abs(r.change24h) < 0.05 ? "0.0%" : pct(r.change24h)}</td>
+                  <td className="num py-2.5 pl-4 text-right font-medium">{r.valueUsd == null ? "—" : usd(r.valueUsd)}</td>
+                  <td className="py-2.5 pr-4 pl-4">
+                    <span className="flex items-center gap-2">
+                      <Badge tone={r.liq === "deep" ? "good" : r.liq === "thin" ? "warn" : "bad"}>{LIQ_LABEL[r.liq]}</Badge>
+                      {!r.native && (
+                        <Link href={`/tools/token-check?token=${r.mint}`} className="text-[12px] text-ink-3 underline underline-offset-2 hover:text-ink">
+                          Check
+                        </Link>
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          {hideSmall && shown.length < rows.length && (
+            <button onClick={() => setHideSmall(false)} className="w-full border-t border-line py-2.5 text-[13px] text-ink-2 hover:bg-sunken">
+              Show {rows.length - shown.length} more under $1
+            </button>
+          )}
+        </div>
+      </Panel>
+    </div>
+  );
+}
