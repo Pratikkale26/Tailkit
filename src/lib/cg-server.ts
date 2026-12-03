@@ -11,7 +11,8 @@ const ROUTES: { re: RegExp; ttl: number }[] = [
   { re: /^simple\/price$/, ttl: 30 },
   { re: /^simple\/supported_vs_currencies$/, ttl: 86400 },
   { re: /^search$/, ttl: 3600 },
-  { re: /^coins\/[a-z0-9-]+$/, ttl: 300 },
+  { re: /^coins\/(?!list$|markets$)[a-z0-9-]+$/, ttl: 300 },
+  { re: /^coins\/markets$/, ttl: 120 },
   { re: /^coins\/[a-z0-9-]+\/market_chart(\/range)?$/, ttl: 3600 },
   { re: new RegExp(`^onchain/simple/networks/solana/token_price/${ADDR}(,${ADDR})*$`), ttl: 30 },
   { re: new RegExp(`^onchain/networks/solana/tokens/${ADDR}$`), ttl: 60 },
@@ -28,10 +29,20 @@ export function routeTtl(path: string): number | null {
   return ROUTES.find((r) => r.re.test(path))?.ttl ?? null;
 }
 
-export class UpstreamError extends Error {
-  constructor(public status: number, public body: string) {
-    super(`Coingecko ${status}`);
-  }
+// Errors cross the "use cache" boundary as plain Errors, so the status travels in the message.
+const ERR_PREFIX = "CG_UPSTREAM:";
+
+function upstreamError(status: number, body: string) {
+  return new Error(`${ERR_PREFIX}${status}:${body}`);
+}
+
+export function parseUpstreamError(e: unknown): { status: number; body: string } | null {
+  const msg = e instanceof Error ? e.message : String(e);
+  const i = msg.indexOf(ERR_PREFIX);
+  if (i < 0) return null;
+  const rest = msg.slice(i + ERR_PREFIX.length);
+  const sep = rest.indexOf(":");
+  return { status: parseInt(rest.slice(0, sep), 10) || 502, body: rest.slice(sep + 1) };
 }
 
 // Cached by (path, query, ttl). Errors are thrown, so they are never cached.
@@ -40,11 +51,11 @@ export async function cgFetch(path: string, query: string, ttl: number): Promise
   cacheLife({ stale: Math.min(ttl, 300), revalidate: ttl, expire: ttl * 20 });
 
   const key = process.env.COINGECKO_API_KEY;
-  if (!key) throw new UpstreamError(500, "COINGECKO_API_KEY is not set");
+  if (!key) throw upstreamError(500, "COINGECKO_API_KEY is not set");
 
   const res = await fetch(`${BASE}${path}${query ? `?${query}` : ""}`, {
     headers: { "x-cg-pro-api-key": key, accept: "application/json" },
   });
-  if (!res.ok) throw new UpstreamError(res.status, (await res.text()).slice(0, 500));
+  if (!res.ok) throw upstreamError(res.status, (await res.text()).slice(0, 300));
   return res.json();
 }
