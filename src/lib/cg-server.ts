@@ -11,6 +11,7 @@ const ROUTES: { re: RegExp; ttl: number }[] = [
   { re: /^simple\/price$/, ttl: 30 },
   { re: /^simple\/supported_vs_currencies$/, ttl: 86400 },
   { re: /^search$/, ttl: 3600 },
+  { re: /^exchange_rates$/, ttl: 600 },
   { re: /^coins\/(?!list$|markets$)[a-z0-9-]+$/, ttl: 300 },
   { re: /^coins\/markets$/, ttl: 120 },
   { re: /^coins\/[a-z0-9-]+\/market_chart(\/range)?$/, ttl: 3600 },
