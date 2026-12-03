@@ -10,7 +10,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T4 Shared UI kit: Button, Field/Input, Panel, Stat, Badge, Tabs, Toggle, Skeleton, ErrorState, EmptyState, ShowData, TokenInput (address or search), CurrencySelect, Sparkline
 
 ## Tools (each: all states, customisable options, shareable URL state)
-- [ ] T5 Currency Converter
+- [x] T5 Currency Converter
 - [ ] T6 If I Had Bought…
 - [ ] T7 Impermanent Loss Calculator
 - [x] T8 Token Safety Check ★
