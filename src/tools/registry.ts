@@ -61,7 +61,7 @@ export const TOOLS: ToolMeta[] = [
     title: "Can I Sell?",
     job: "How much you'd really get if you sold, and how big a sale the pools can take",
     description:
-      "Estimate price impact for a sale of any size across a token's pools, compared with a live Jupiter quote.",
+      "What a sale of any size really returns, from live Jupiter quotes across every pool, and the largest sale the market can take before the price breaks.",
     category: "tokens",
     icon: "ArrowDownUp",
     wallet: "optional",
