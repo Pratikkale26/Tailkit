@@ -68,7 +68,7 @@ function ThemeToggle() {
     { id: "dark", icon: Moon, label: "Dark theme" },
   ];
   return (
-    <div className="inline-flex rounded-md border border-line p-0.5" role="radiogroup" aria-label="Theme">
+    <div className="inline-flex self-start rounded-md border border-line p-0.5" role="radiogroup" aria-label="Theme">
       {opts.map(({ id, icon: Icon, label }) => (
         <button
           key={id}
@@ -93,7 +93,7 @@ function SearchButton({ onOpen, className }: { onOpen: () => void; className?: s
       className={cx("flex h-9 w-full items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-ink-3 hover:border-line-strong", className)}
     >
       <Search className="size-4" aria-hidden />
-      <span>Search tools or paste address</span>
+      <span className="truncate">Search or paste address</span>
       <kbd className="num ml-auto rounded border border-line px-1.5 text-[11px]">⌘K</kbd>
     </button>
   );
