@@ -14,7 +14,7 @@ Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
 - [x] T6 If I Had Bought…
 - [x] T7 Impermanent Loss Calculator
 - [x] T8 Token Safety Check ★
-- [ ] T9 Can I Sell? (exit liquidity)
+- [x] T9 Can I Sell? (exit liquidity)
 - [x] T10 Wallet Cleanup ★ — scan, classify, per-row selection, filters, burn/close/sell, batching, simulation, receipts
 - [x] T11 Wallet X-Ray + Loss Report ★ — holdings, PnL, graveyard, PDF + CSV export
 - [ ] T12 New Pools Radar
