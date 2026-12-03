@@ -6,8 +6,8 @@ What was checked, how, and the result. Everything below ran against **Solana mai
 
 | Check | How | Result |
 | --- | --- | --- |
-| Unit tests | `npm test` (Vitest) | 59 passing: IL maths, cleanup classification and guards, risk checks, loss rows, Solana Pay URL/amount/verification, CSV injection guard, proxy allowlist, rate limiter |
-| Tests can fail | Re-introduced two real bugs (CSV guard, "close a non-empty account") | Both caught, 1 failure each; suite back to green after reverting |
+| Unit tests | `npm test` (Vitest) | 65 passing: IL maths, cleanup classification and guards (including an invariant over 840 combinations: every action offered passes the safety check, and nothing a quote proves valuable can be burned), Jupiter no-route vs failed-quote, risk checks, loss rows, Solana Pay URL/amount/verification, CSV injection guard, proxy allowlist, rate limiter |
+| Tests can fail | Re-introduced four real bugs: the CSV guard, "close a non-empty account", and two earlier Cleanup burn rules | All caught; suite back to green after reverting |
 | CI from scratch | Fresh `git clone` with no `.env.local`: `npm ci`, typecheck, lint, test, build | All pass (3 Dec); found and fixed a missing `next typegen` step |
 
 ## Per tool
@@ -15,7 +15,8 @@ What was checked, how, and the result. Everything below ran against **Solana mai
 **Wallet Cleanup**
 - Built close and burn transactions for a real 66-account wallet and simulated them on mainnet (`scripts/simulate-cleanup.mts`): 66 accounts packed into 3 transactions (1195, 1206 and 307 bytes), all `err = null`.
 - Simulated a Jupiter sale of a dust balance (OMNI): succeeded, about 36k compute units.
-- Live sell quotes on that wallet: 3 dust tokens sellable, 1 not worth its fee (burn), 2 untradable by Jupiter ("token is not tradable"), which correctly default to burn.
+- Live sell quotes on that wallet: 3 dust tokens sellable; 1 worth less than a sale's fee but with a real market, so left alone; 2 that Jupiter says are "not tradable", which default to burn. A failed quote (network error, 5xx) proves nothing, so it never marks a token unsellable.
+- An independent review found that a stale low Coingecko price could have unlocked burning a balance a live quote valued at about $15. Fixed: value is the higher of the two, and that case is now covered by a test.
 - Mobile at 390px: value, SOL back and the action picker sit under each token; no sideways scrolling.
 - **Not yet done:** signing and sending a real cleanup (T23, below).
 
@@ -25,7 +26,7 @@ What was checked, how, and the result. Everything below ran against **Solana mai
 - Graveyard uses Coingecko realised + unrealised P&L, after an earlier version wrongly counted tokens the user had transferred out as lost.
 
 **Token Safety Check**
-- BONK: low risk, sells cleanly, authorities revoked.
+- BONK: verdict badge reads "Low risk"; sells cleanly; authorities revoked.
 - WASTED: high risk. A $500 live quote returns $481 (3.7% under market), thin liquidity, low trust score.
 - A token showing $2B of pool liquidity: reserves flagged as overstated. Measured directly, a $50k sale lost 2.3% and $500k found no route. So reserves are inflated, not fake, and the check now reports the measured $10k depth instead of the headline number.
 - Mint and freeze authority read from the mint account on-chain, since Coingecko sometimes returns "unknown".
@@ -40,7 +41,7 @@ What was checked, how, and the result. Everything below ran against **Solana mai
 
 **New Pools Radar**: Live megafilter results with on-chain mint/freeze checks. Found: `checks=no_honeypot` returns nothing on Solana, so it isn't used.
 
-**Tokenized Stocks**: NVDA and others: reference price against each Solana version, premium, liquidity, 30-day chart. 25 API calls per page view.
+**Tokenized Stocks**: NVDA and others: reference price against each Solana version, premium, liquidity, 30-day chart. About 26 API calls per page view (measured 51 in development, where React runs effects twice).
 
 **Payment Request**
 - `verifyTransfer` run on a real incoming USDC transaction (`scripts/verify-pay.mts`): reported +10.160289 USDC, which matches a raw RPC balance check.
