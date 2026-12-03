@@ -1,0 +1,27 @@
+# Tailkit — Build Tasks
+
+Status: `[ ]` todo · `[~]` in progress · `[x]` done (verified)
+
+## Foundation
+- [x] T0 Coingecko proxy (allowlist, server-side key, cached)
+- [x] T1 Design tokens, app shell (sidebar, header, theme toggle), attribution footer
+- [x] T2 Tool registry, home list with search + category filter, tool page route, ⌘K palette
+- [x] T3 Wallet provider + connect button styled to match
+- [x] T4 Shared UI kit: Button, Field/Input, Panel, Stat, Badge, Tabs, Toggle, Skeleton, ErrorState, EmptyState, ShowData, TokenInput (address or search), CurrencySelect, Sparkline
+
+## Tools (each: all states, customisable options, shareable URL state)
+- [ ] T5 Currency Converter
+- [ ] T6 If I Had Bought…
+- [ ] T7 Impermanent Loss Calculator
+- [x] T8 Token Safety Check ★
+- [ ] T9 Can I Sell? (exit liquidity)
+- [x] T10 Wallet Cleanup ★ — scan, classify, per-row selection, filters, burn/close/sell, batching, simulation, receipts
+- [x] T11 Wallet X-Ray + Loss Report ★ — holdings, PnL, graveyard, PDF + CSV export
+- [ ] T12 New Pools Radar
+- [ ] T13 Tokenized Stocks vs Real
+- [ ] T14 Payment Request (Solana Pay)
+
+## Production
+- [ ] T15 Per-IP rate limit on proxy, SEO metadata + sitemap, OG image
+- [ ] T16 Unit tests (maths, classification, safety guards) + GitHub Actions CI
+- [ ] T17 README (setup, Coingecko usage, Solana usage, screenshots)
