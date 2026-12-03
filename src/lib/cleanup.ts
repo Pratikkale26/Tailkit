@@ -74,6 +74,16 @@ export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: nu
     // No Coingecko price, but a live quote can still prove it's worth something.
     if (saleOk && solUsd) {
       base.valueUsd = saleSol * solUsd;
+    } else if (saleOk) {
+      // It has value but we can't put a dollar figure on it: never burn, never act by default.
+      return {
+        ...base,
+        kind: "unpriced",
+        canSell: true,
+        canBurn: false,
+        reason: `No dollar price right now, but it sells for about ${saleSol.toFixed(6)} SOL. Burning is off because it has value.`,
+        defaultAction: "skip",
+      };
     } else {
       return {
         ...base,
@@ -85,10 +95,15 @@ export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: nu
     }
   }
 
+  // If a live sale is worth more than Coingecko's figure (stale or thin price), trust the higher one:
+  // undervaluing is what could get something worth keeping burned.
+  if (saleOk && solUsd) base.valueUsd = Math.max(base.valueUsd, saleSol * solUsd);
   const reserve = base.reserveUsd ?? 0;
   // A measured quote beats reported liquidity, which can be overstated.
   const canSell = sale ? saleOk : reserve >= SELLABLE_RESERVE_USD && base.valueUsd > 0;
-  const canBurn = base.valueUsd <= BURN_HARD_CAP_USD && (sale ? !saleOk || reserve < LIQUID_RESERVE_USD : reserve < LIQUID_RESERVE_USD);
+  // Same rules as assertSafe, so nothing offered here can be refused at execution.
+  // A quote we can't put in dollars (no SOL price) proves value we can't measure: no burning.
+  const canBurn = base.valueUsd <= BURN_HARD_CAP_USD && reserve < LIQUID_RESERVE_USD && !(saleOk && !solUsd);
 
   if (base.valueUsd > dustUsd)
     return { ...base, kind: "valuable", reason: `Worth more than your $${dustUsd} dust limit, so it's protected.`, defaultAction: "skip" };
@@ -100,7 +115,11 @@ export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: nu
     canSell,
     reason: canSell
       ? `Tiny balance with a live market${saleOk ? `: sells for about ${saleSol.toFixed(6)} SOL right now` : ""}. Selling turns it into SOL and records the loss; then the account is closed.`
-      : sale && sale.ok
+      : !canBurn
+        ? sale && !sale.ok
+          ? "No route to sell it right now, but its pools report real liquidity, so it isn't burned. Left alone."
+          : "Worth less than a sale's fee, but it has a real market, so it isn't burned. Left alone."
+        : sale && sale.ok
         ? "A sale would return less than the transaction fee, so burning is the cheaper way to close it."
         : sale
           ? "No route to sell it right now. Burning destroys it and closes the account."

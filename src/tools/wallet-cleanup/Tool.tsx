@@ -12,7 +12,7 @@ import { getTokenAccounts, type TokenAccount } from "@/lib/solana";
 import { getHoldings, pricingMap } from "@/lib/wallet-data";
 import { getTokensMeta, type TokenMeta } from "@/lib/onchain";
 import { BURN_HARD_CAP_USD, type Pricing, type SaleQuote } from "@/lib/cleanup";
-import { getQuote } from "@/lib/jupiter";
+import { getQuote, isNoRoute } from "@/lib/jupiter";
 import { mapLimit } from "@/lib/async";
 import { CleanupView } from "./CleanupView";
 
@@ -40,9 +40,11 @@ async function quoteSales(accounts: TokenAccount[], pricing: Map<string, Pricing
     .slice(0, MAX_QUOTES);
   const results = await mapLimit(candidates, 4, (a) => getQuote(a.mint, a.amountRaw, { slippageBps: 300 }));
   const sales = new Map<string, SaleQuote>();
-  results.forEach((r, i) =>
-    sales.set(candidates[i].pubkey, r.status === "fulfilled" ? { ok: true, lamports: Number(r.value.outAmount) } : { ok: false, error: r.reason instanceof Error ? r.reason.message : String(r.reason) }),
-  );
+  results.forEach((r, i) => {
+    if (r.status === "fulfilled") sales.set(candidates[i].pubkey, { ok: true, lamports: Number(r.value.outAmount) });
+    // Only Jupiter's definitive "no route" counts; a failed check proves nothing, so the row stays unquoted.
+    else if (isNoRoute(r.reason)) sales.set(candidates[i].pubkey, { ok: false, error: (r.reason as Error).message });
+  });
   return sales;
 }
 

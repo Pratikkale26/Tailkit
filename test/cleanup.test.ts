@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { allowedActions, assertSafe, BURN_HARD_CAP_USD, classify, type Pricing } from "@/lib/cleanup";
+import { allowedActions, assertSafe, BURN_HARD_CAP_USD, classify, type Pricing, type SaleQuote } from "@/lib/cleanup";
 import type { TokenAccount } from "@/lib/solana";
 
 const WSOL = "So11111111111111111111111111111111111111112";
@@ -48,9 +48,19 @@ describe("classify", () => {
     expect(r.defaultAction).toBe("sell");
   });
   it("burns dust whose sale would return less than the fee", () => {
-    const r = classify(acct(), price(0.001, 500_000), 1, { ok: true, lamports: 1_000 }, 150);
+    const r = classify(acct(), price(0.001, 500), 1, { ok: true, lamports: 1_000 }, 150);
     expect(r.canSell).toBe(false);
     expect(r.defaultAction).toBe("burn");
+  });
+  it("leaves fee-sized dust alone when its token has a real market (never burns a liquid token)", () => {
+    const r = classify(acct(), price(0.001, 500_000), 1, { ok: true, lamports: 1_000 }, 150);
+    expect(allowedActions(r)).toEqual(["skip"]);
+  });
+  it("never burns an unpriced token a quote proves is worth something, even without a SOL price", () => {
+    const r = classify(acct(), undefined, 1, { ok: true, lamports: 100_000_000 }, null);
+    expect(r.canBurn).toBe(false);
+    expect(allowedActions(r)).toEqual(["sell", "skip"]);
+    expect(r.defaultAction).toBe("skip");
   });
   it("a quote overrides reported liquidity both ways", () => {
     // Reported reserve is tiny but a real route exists → sellable.
@@ -91,5 +101,23 @@ describe("assertSafe (last line of defence)", () => {
   it("allows the normal cases", () => {
     expect(() => assertSafe(classify(acct({ amountRaw: BigInt(0) }), undefined, 1), "close")).not.toThrow();
     expect(() => assertSafe(classify(acct(), price(0.01, 100), 1), "burn")).not.toThrow();
+  });
+});
+
+describe("invariant: what's offered is what's allowed", () => {
+  const prices = [undefined, price(0.01, 0), price(0.5, 500), price(0.5, 50_000), price(0.5, 5_000_000), price(3, 50_000), price(20, 0)];
+  const sales: (SaleQuote | undefined)[] = [undefined, { ok: true, lamports: 100_000_000 }, { ok: true, lamports: 1_000 }, { ok: false, error: "No routes found" }];
+  const accounts = [acct(), acct({ amountRaw: BigInt(0), uiAmount: 0 }), acct({ mint: WSOL }), acct({ decimals: 0, amountRaw: BigInt(1) }), acct({ frozen: true })];
+  const cases = accounts.flatMap((a) => prices.flatMap((p) => sales.flatMap((sale) => [150, null].flatMap((sol) => [0.1, 1, 5].map((dust) => ({ a, p, sale, sol, dust }))))));
+
+  it(`holds for all ${cases.length} combinations`, () => {
+    for (const { a, p, sale, sol, dust } of cases) {
+      const r = classify(a, p, dust, sale, sol);
+      const ctx = JSON.stringify({ kind: r.kind, value: r.valueUsd, reserve: r.reserveUsd, sale, sol, dust });
+      for (const act of allowedActions(r)) expect(() => assertSafe(r, act), ctx).not.toThrow();
+      expect(allowedActions(r), ctx).toContain(r.defaultAction);
+      // A quote worth more than the burn cap (0.1 SOL ≈ $15) must never be burnable.
+      if (sale?.ok && sale.lamports >= 100_000_000) expect(allowedActions(r), ctx).not.toContain("burn");
+    }
   });
 });
