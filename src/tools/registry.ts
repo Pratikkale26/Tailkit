@@ -68,6 +68,16 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["exit", "liquidity", "slippage", "price impact", "sell"],
   },
   {
+    slug: "pulse",
+    title: "Solana Pulse",
+    job: "What's trending on Solana right now, with a safety check on every pool",
+    description:
+      "Trending Solana pools with mint and freeze authority read on-chain and risk flags on each one, plus today's biggest gainers and losers among Solana coins and the market around them.",
+    category: "markets",
+    icon: "Activity",
+    keywords: ["trending", "gainers", "losers", "movers", "hot", "market", "today"],
+  },
+  {
     slug: "converter",
     title: "Currency Converter",
     job: "Any token to 50+ currencies, including long-tail Solana tokens",

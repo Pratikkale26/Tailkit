@@ -1,7 +1,7 @@
-import { ArrowDownUp, History, Landmark, QrCode, Radar, Repeat, Scale, ScanSearch, ShieldCheck, Sparkles, Wrench, type LucideIcon } from "lucide-react";
+import { Activity, ArrowDownUp, History, Landmark, QrCode, Radar, Repeat, Scale, ScanSearch, ShieldCheck, Sparkles, Wrench, type LucideIcon } from "lucide-react";
 import type { Category } from "@/tools/registry";
 
-const ICONS: Record<string, LucideIcon> = { ArrowDownUp, History, Landmark, QrCode, Radar, Repeat, Scale, ScanSearch, ShieldCheck, Sparkles };
+const ICONS: Record<string, LucideIcon> = { Activity, ArrowDownUp, History, Landmark, QrCode, Radar, Repeat, Scale, ScanSearch, ShieldCheck, Sparkles };
 
 export function ToolIcon({ name, className, strokeWidth = 1.5 }: { name: string; className?: string; strokeWidth?: number }) {
   const Icon = ICONS[name] ?? Wrench;
