@@ -27,7 +27,7 @@ const PROMISES = [
 
 // Two headline tools get double-width, colour-filled cards; with 10 tools that fills a 3-column grid exactly.
 // Featured tools take two columns. Keep (tools + featured) a multiple of 6 so both grid widths fill.
-const FEATURED = ["wallet-cleanup", "pulse", "address-poisoning"];
+const FEATURED = ["solana-wrapped", "wallet-cleanup"];
 const BIG = new Set(FEATURED);
 const rank = (slug: string) => (BIG.has(slug) ? FEATURED.indexOf(slug) : FEATURED.length);
 const ORDERED = [...TOOLS].sort((a, b) => rank(a.slug) - rank(b.slug));

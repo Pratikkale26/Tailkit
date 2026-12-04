@@ -46,6 +46,16 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["pnl", "portfolio", "tax", "loss", "harvest", "csv", "pdf", "graveyard"],
   },
   {
+    slug: "solana-wrapped",
+    title: "Solana Wrapped",
+    job: "Your year on Solana: activity, top tokens, best trade and the scams you dodged",
+    description:
+      "A wallet's year on Solana from its real transfers: active days, busiest month, most-moved tokens, best and worst trades, scam attempts dodged, and a card to share on X.",
+    category: "wallet",
+    icon: "Gift",
+    keywords: ["wrapped", "year in review", "2026", "recap", "stats", "share", "persona"],
+  },
+  {
     slug: "address-poisoning",
     title: "Address Poisoning",
     job: "Find look-alike addresses planted in your history to steal your next transfer",

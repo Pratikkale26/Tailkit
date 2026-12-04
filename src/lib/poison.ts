@@ -50,7 +50,7 @@ const REAL_MINTS: Record<string, string[]> = {
 };
 
 /** Below these amounts a transfer is worth nothing, so its only purpose is to be seen. */
-function isDust(t: Transfer) {
+export function isDust(t: Transfer) {
   if (t.mint === NATIVE_SOL || REAL_MINTS.SOL.includes(t.mint)) return t.amount < 0.0001;
   if (REAL_MINTS.USDC.includes(t.mint) || REAL_MINTS.USDT.includes(t.mint) || REAL_MINTS.PYUSD.includes(t.mint)) return t.amount < 0.01;
   return t.amount === 0;
