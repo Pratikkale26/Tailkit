@@ -3,40 +3,53 @@
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
 
 :root {
-  --paper: #f7f6f2;
+  --paper: #f3f1ea;
   --surface: #ffffff;
-  --sunken: #efede6;
-  --ink: #16150f;
-  --ink-2: #4a4840;
-  --ink-3: #85827a;
-  --line: #e3e0d7;
-  --line-strong: #cfcbc0;
-  --accent: #0b7a4b;
+  --sunken: #ebe8df;
+  --ink: #111110;
+  --ink-2: #3f3e39;
+  --ink-3: #6b6961;
+  --line: #e0ddd3;
+  --line-strong: #c2beb2;
+  --edge: #111110;
+  --shadow-c: #111110;
+  --brand: #c4f135;
+  --brand-ink: #111110;
+  --accent: #0a7a45;
   --accent-ink: #ffffff;
-  --accent-soft: #e3f1ea;
-  --danger: #b42318;
-  --danger-soft: #fbeae8;
-  --warn: #a15c07;
-  --warn-soft: #fbf0dc;
+  --accent-soft: #dff3e6;
+  --danger: #c0261b;
+  --danger-soft: #fde8e5;
+  --warn: #9a5800;
+  --warn-soft: #fdf0d6;
+  --cat-wallet: #b9a6ff;
+  --cat-tokens: #ffa36e;
+  --cat-markets: #74d4ff;
+  --cat-calculators: #ff95c8;
+  --cat-payments: #c4f135;
   color-scheme: light;
 }
 
 [data-theme="dark"] {
-  --paper: #0f0f0d;
-  --surface: #171714;
-  --sunken: #1f1f1b;
-  --ink: #edece6;
-  --ink-2: #b9b7ae;
-  --ink-3: #807e75;
-  --line: #2a2a25;
-  --line-strong: #3a3a33;
-  --accent: #3fb47f;
+  --paper: #0d0d0c;
+  --surface: #161614;
+  --sunken: #1f1f1c;
+  --ink: #f3f2eb;
+  --ink-2: #c4c2b8;
+  --ink-3: #8f8d84;
+  --line: #2b2b27;
+  --line-strong: #44443e;
+  --edge: #d9d7cd;
+  --shadow-c: #3f3f39;
+  --brand: #c4f135;
+  --brand-ink: #111110;
+  --accent: #5fd08f;
   --accent-ink: #0b130e;
-  --accent-soft: #15291f;
-  --danger: #f07167;
-  --danger-soft: #2c1715;
-  --warn: #e0a243;
-  --warn-soft: #2a2012;
+  --accent-soft: #14281c;
+  --danger: #ff7b70;
+  --danger-soft: #2e1614;
+  --warn: #f0b14d;
+  --warn-soft: #2b2112;
   color-scheme: dark;
 }
 
@@ -49,6 +62,9 @@
   --color-ink-3: var(--ink-3);
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
+  --color-edge: var(--edge);
+  --color-brand: var(--brand);
+  --color-brand-ink: var(--brand-ink);
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-soft: var(--accent-soft);
@@ -56,9 +72,55 @@
   --color-danger-soft: var(--danger-soft);
   --color-warn: var(--warn);
   --color-warn-soft: var(--warn-soft);
+  --color-cat-wallet: var(--cat-wallet);
+  --color-cat-tokens: var(--cat-tokens);
+  --color-cat-markets: var(--cat-markets);
+  --color-cat-calculators: var(--cat-calculators);
+  --color-cat-payments: var(--cat-payments);
+  --shadow-hard: 4px 4px 0 0 var(--shadow-c);
+  --shadow-hard-sm: 2px 2px 0 0 var(--shadow-c);
+  --shadow-hard-lg: 6px 6px 0 0 var(--shadow-c);
   --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
   --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-display: var(--font-bricolage), var(--font-geist-sans), ui-sans-serif, sans-serif;
   --radius-DEFAULT: 6px;
+}
+
+/* Bordered container with a hard offset shadow. */
+@utility card {
+  border: 2px solid var(--edge);
+  background: var(--surface);
+  border-radius: 10px;
+  box-shadow: 4px 4px 0 0 var(--shadow-c);
+}
+
+/* Text inputs and selects. */
+@utility field {
+  border: 2px solid var(--edge);
+  background: var(--surface);
+  border-radius: 8px;
+}
+
+/* Small uppercase mono label. */
+@utility eyebrow {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* Clickable card: lifts on hover, presses on click. */
+@utility lift {
+  transition: transform 120ms ease, box-shadow 120ms ease;
+  &:hover { transform: translate(-2px, -2px); box-shadow: 6px 6px 0 0 var(--shadow-c); }
+  &:active { transform: translate(2px, 2px); box-shadow: 1px 1px 0 0 var(--shadow-c); }
+}
+
+@utility headline {
+  font-family: var(--font-bricolage), var(--font-geist-sans), sans-serif;
+  font-weight: 800;
+  letter-spacing: -0.02em;
 }
 
 html {
@@ -78,21 +140,21 @@ body {
 }
 
 ::selection {
-  background: var(--accent-soft);
+  background: var(--brand);
   color: var(--ink);
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
+  outline: 2px solid var(--ink);
   outline-offset: 2px;
 }
 
 /* Wallet adapter modal, restyled to match */
 .wallet-adapter-modal-wrapper {
   background: var(--surface) !important;
-  border: 1px solid var(--line);
-  border-radius: 8px !important;
-  box-shadow: none !important;
+  border: 2px solid var(--edge);
+  border-radius: 12px !important;
+  box-shadow: 6px 6px 0 0 var(--shadow-c) !important;
   font-family: var(--font-sans) !important;
 }
 .wallet-adapter-modal-overlay {

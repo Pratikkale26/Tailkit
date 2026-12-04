@@ -104,7 +104,7 @@ export default function WalletCleanup() {
   return (
     <div className="flex flex-col gap-6">
       {!address && (
-        <div className="flex flex-col gap-5 rounded-lg border border-line bg-surface p-5 sm:p-6">
+        <div className="flex flex-col gap-5 card p-5 sm:p-6">
           <div className="flex flex-col gap-1">
             <p className="font-medium">Connect the wallet you want to clean, or paste any address to see how much SOL it could recover.</p>
             <p className="text-sm text-ink-3">Scanning is read-only. Nothing happens until you review and approve it in your wallet.</p>

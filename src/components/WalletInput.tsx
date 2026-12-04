@@ -39,7 +39,7 @@ export function WalletInput({ value, onSubmit, cta = "Scan" }: { value: string; 
           autoComplete="off"
           aria-invalid={!!err}
           aria-label="Wallet address"
-          className="num h-11 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink outline-none placeholder:font-sans placeholder:text-ink-3 focus:border-accent aria-[invalid=true]:border-danger"
+          className="num h-11 w-full field px-3 text-sm text-ink outline-none placeholder:font-sans placeholder:text-ink-3 focus:shadow-[3px_3px_0_0_var(--brand)] aria-[invalid=true]:border-danger"
         />
         <Button type="submit" variant="primary" size="lg" className="h-11">
           {cta} <ArrowRight className="size-4" aria-hidden />
@@ -54,7 +54,7 @@ export function WalletInput({ value, onSubmit, cta = "Scan" }: { value: string; 
               setText(mine);
               submit(mine);
             }}
-            className="num inline-flex items-center gap-1.5 rounded border border-line px-2 py-0.5 text-ink-2 hover:border-line-strong hover:text-ink"
+            className="num inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-line-strong bg-surface px-2 py-0.5 text-ink-2 hover:border-edge hover:bg-brand hover:text-brand-ink"
           >
             <Wallet className="size-3.5" aria-hidden /> Use my wallet ({short(mine)})
           </button>

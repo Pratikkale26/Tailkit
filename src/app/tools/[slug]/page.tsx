@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ChevronRight } from "lucide-react";
 import { CATEGORIES, TOOLS, getTool } from "@/tools/registry";
-import { ToolIcon } from "@/components/ToolIcon";
+import { ToolTile } from "@/components/ToolIcon";
 import { ToolLoader } from "@/tools/ToolLoader";
 import { Attribution } from "@/components/Attribution";
 import { LoadingRows } from "@/components/ui";
@@ -41,7 +41,7 @@ async function ToolContent({ params }: { params: PageProps<"/tools/[slug]">["par
 
   return (
     <div className="mx-auto flex max-w-5xl flex-col gap-6">
-      <nav aria-label="Breadcrumb" className="flex items-center gap-1 text-[13px] text-ink-3">
+      <nav aria-label="Breadcrumb" className="eyebrow flex items-center gap-1 text-ink-3">
         <Link href="/" className="hover:text-ink">
           Tools
         </Link>
@@ -50,19 +50,17 @@ async function ToolContent({ params }: { params: PageProps<"/tools/[slug]">["par
           {category?.label}
         </Link>
       </nav>
-      <header className="flex items-start gap-4">
-        <span className="hidden size-11 shrink-0 items-center justify-center rounded-lg border border-line bg-surface sm:flex">
-          <ToolIcon name={tool.icon} className="size-5.5" />
-        </span>
-        <div className="flex flex-col gap-1.5">
-          <h1 className="text-2xl font-semibold tracking-tight sm:text-3xl">{tool.title}</h1>
-          <p className="max-w-2xl text-[15px] leading-relaxed text-ink-2">{tool.description}</p>
+      <header className="flex items-start gap-5 border-b-2 border-edge pb-6">
+        <ToolTile icon={tool.icon} category={tool.category} size="lg" />
+        <div className="flex flex-col gap-2">
+          <h1 className="headline text-[34px] leading-none uppercase sm:text-[44px]">{tool.title}</h1>
+          <p className="max-w-2xl text-[15px] leading-relaxed text-ink-2 sm:text-base">{tool.description}</p>
         </div>
       </header>
       <Suspense fallback={<LoadingRows rows={3} />}>
         <ToolLoader slug={tool.slug} />
       </Suspense>
-      <footer className="border-t border-line pt-4">
+      <footer className="border-t-2 border-edge pt-4">
         <Attribution />
       </footer>
     </div>

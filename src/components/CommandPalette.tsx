@@ -50,7 +50,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-50 flex items-start justify-center px-4 pt-[12vh]" role="dialog" aria-modal aria-label="Search tools">
       <div className="absolute inset-0 bg-black/45" onClick={onClose} />
-      <div className="relative w-full max-w-xl overflow-hidden rounded-lg border border-line bg-surface">
+      <div className="relative w-full max-w-xl overflow-hidden card">
         <div className="flex items-center gap-3 border-b border-line px-4">
           <Search className="size-4 shrink-0 text-ink-3" aria-hidden />
           <input
@@ -78,7 +78,7 @@ export function CommandPalette({ onClose }: { onClose: () => void }) {
             aria-activedescendant={items[active] ? `pi-${items[active].id}` : undefined}
             spellCheck={false}
           />
-          <kbd className="num rounded border border-line px-1.5 text-[11px] text-ink-3">esc</kbd>
+          <kbd className="num rounded border-[1.5px] border-line-strong px-1.5 text-[11px] text-ink-3">esc</kbd>
         </div>
         <ul ref={listRef} id="palette-list" role="listbox" className="max-h-[50vh] overflow-y-auto p-1.5">
           {items.length === 0 && <li className="px-3 py-6 text-center text-sm text-ink-3">No tools match “{q}”.</li>}

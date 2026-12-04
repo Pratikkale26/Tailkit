@@ -113,7 +113,7 @@ export function LossReportTab({ d, exits }: { d: XrayData; exits: { data?: Map<s
         </div>
       </Panel>
 
-      <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
         <Stat label="Unrealised losses" value={m(openLoss)} tone="bad" sub={`${included.length} position${included.length === 1 ? "" : "s"}`} />
         <Stat label="Realised losses" value={includeRealized ? m(realizedLoss) : "excluded"} tone={includeRealized ? "bad" : undefined} sub={`${realized.length} token${realized.length === 1 ? "" : "s"}, all time`} />
         <Stat label="Sell to realise" value={included.length - noMarket.length} sub="have a market" />

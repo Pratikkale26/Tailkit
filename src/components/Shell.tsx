@@ -5,7 +5,7 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { LayoutGrid, Menu, Monitor, Moon, Search, Sun, X } from "lucide-react";
 import { CATEGORIES, TOOLS } from "@/tools/registry";
-import { ToolIcon } from "./ToolIcon";
+import { ToolTile } from "./ToolIcon";
 import { WalletButton } from "./WalletButton";
 import { CommandPalette } from "./CommandPalette";
 import { Attribution } from "./Attribution";
@@ -13,13 +13,13 @@ import { cx } from "./ui";
 
 export function Logo() {
   return (
-    <Link href="/" className="flex items-center gap-2 font-semibold tracking-tight" aria-label="Tailkit home">
-      <svg viewBox="0 0 24 24" className="size-6" aria-hidden>
-        <rect width="24" height="24" rx="5" fill="var(--ink)" />
-        <path d="M5 6c1.5 0 2.5 2 3.5 5s2.5 6 5.5 6.5c2 .3 3.5.2 5 .2" fill="none" stroke="var(--paper)" strokeWidth="2" strokeLinecap="round" />
-        <circle cx="5" cy="6" r="1.6" fill="var(--accent)" />
+    <Link href="/" className="flex items-center gap-2.5" aria-label="Tailkit home">
+      <svg viewBox="0 0 28 28" className="size-7" aria-hidden>
+        <rect x="1" y="1" width="26" height="26" rx="7" fill="var(--brand)" stroke="var(--edge)" strokeWidth="2" />
+        <path d="M7 8c1.6 0 2.8 2.2 3.9 5.5s2.8 6.6 6.1 7.2c2.2.3 3.6.2 5.2.2" fill="none" stroke="#111110" strokeWidth="2.4" strokeLinecap="round" />
+        <circle cx="7" cy="8" r="1.9" fill="#111110" />
       </svg>
-      <span className="text-[17px]">tailkit</span>
+      <span className="headline text-[19px] tracking-tight uppercase">Tailkit</span>
     </Link>
   );
 }
@@ -68,7 +68,7 @@ function ThemeToggle() {
     { id: "dark", icon: Moon, label: "Dark theme" },
   ];
   return (
-    <div className="inline-flex self-start rounded-md border border-line p-0.5" role="radiogroup" aria-label="Theme">
+    <div className="inline-flex self-start rounded-lg border-2 border-edge bg-surface p-0.5" role="radiogroup" aria-label="Theme">
       {opts.map(({ id, icon: Icon, label }) => (
         <button
           key={id}
@@ -77,7 +77,7 @@ function ThemeToggle() {
           aria-label={label}
           title={label}
           onClick={() => set(id)}
-          className={cx("rounded p-1.5", theme === id ? "bg-sunken text-ink" : "text-ink-3 hover:text-ink")}
+          className={cx("rounded-md p-1.5", theme === id ? "bg-ink text-paper" : "text-ink-3 hover:text-ink")}
         >
           <Icon className="size-3.5" aria-hidden />
         </button>
@@ -90,11 +90,11 @@ function SearchButton({ onOpen, className }: { onOpen: () => void; className?: s
   return (
     <button
       onClick={onOpen}
-      className={cx("flex h-9 w-full items-center gap-2 rounded-md border border-line bg-surface px-3 text-sm text-ink-3 hover:border-line-strong", className)}
+      className={cx("field flex h-10 w-full items-center gap-2 px-3 text-sm text-ink-3 shadow-hard-sm transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px hover:shadow-hard", className)}
     >
-      <Search className="size-4" aria-hidden />
+      <Search className="size-4 text-ink" aria-hidden />
       <span className="truncate">Search or paste address</span>
-      <kbd className="num ml-auto rounded border border-line px-1.5 text-[11px]">⌘K</kbd>
+      <kbd className="num ml-auto rounded border-[1.5px] border-line-strong bg-sunken px-1.5 text-[11px] text-ink-2">⌘K</kbd>
     </button>
   );
 }
@@ -106,16 +106,19 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
       <Link
         href="/"
         onClick={onNavigate}
-        className={cx("flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm", pathname === "/" ? "bg-sunken font-medium text-ink" : "text-ink-2 hover:text-ink")}
+        className={cx(
+          "flex items-center gap-2.5 rounded-lg border-2 px-2 py-1.5 text-sm font-semibold",
+          pathname === "/" ? "border-edge bg-brand text-brand-ink shadow-hard-sm" : "border-transparent text-ink-2 hover:border-edge hover:text-ink",
+        )}
       >
-        <LayoutGrid className="size-4" strokeWidth={1.5} aria-hidden /> All tools
-        <span className="num ml-auto text-[12px] text-ink-3">{TOOLS.length}</span>
+        <LayoutGrid className="size-4" strokeWidth={2} aria-hidden /> All tools
+        <span className="num ml-auto text-[12px]">{TOOLS.length}</span>
       </Link>
       {CATEGORIES.map((c) => {
         const tools = TOOLS.filter((t) => t.category === c.id);
         return (
           <div key={c.id} className="flex flex-col gap-0.5">
-            <p className="px-2 pb-1 text-[11px] font-semibold tracking-wider text-ink-3 uppercase">{c.label}</p>
+            <p className="eyebrow px-2 pb-1.5 text-ink-3">{c.label}</p>
             {tools.map((t) => {
               const active = pathname === `/tools/${t.slug}`;
               return (
@@ -125,11 +128,11 @@ function Nav({ onNavigate }: { onNavigate?: () => void }) {
                   onClick={onNavigate}
                   aria-current={active ? "page" : undefined}
                   className={cx(
-                    "flex items-center gap-2.5 rounded-md px-2 py-1.5 text-sm",
-                    active ? "bg-sunken font-medium text-ink" : "text-ink-2 hover:bg-sunken/60 hover:text-ink",
+                    "flex items-center gap-2.5 rounded-lg border-2 px-1.5 py-1 text-sm",
+                    active ? "border-edge bg-surface font-semibold text-ink shadow-hard-sm" : "border-transparent text-ink-2 hover:border-edge hover:bg-surface hover:text-ink",
                   )}
                 >
-                  <ToolIcon name={t.icon} className="size-4 shrink-0" />
+                  <ToolTile icon={t.icon} category={t.category} size="sm" />
                   <span className="truncate">{t.title}</span>
                 </Link>
               );
@@ -158,7 +161,7 @@ export function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh">
       {/* Desktop sidebar */}
-      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-5 overflow-y-auto border-r border-line px-4 py-5 lg:flex">
+      <aside className="sticky top-0 hidden h-dvh w-64 shrink-0 flex-col gap-5 overflow-y-auto border-r-2 border-edge px-4 py-5 lg:flex">
         <Logo />
         <SearchButton onOpen={() => setPaletteOpen(true)} />
         <Nav />
@@ -171,8 +174,8 @@ export function Shell({ children }: { children: ReactNode }) {
       {/* Mobile drawer */}
       {drawer && (
         <div className="fixed inset-0 z-40 lg:hidden">
-          <div className="absolute inset-0 bg-black/40" onClick={() => setDrawer(false)} />
-          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col gap-5 overflow-y-auto border-r border-line bg-paper px-4 py-5">
+          <div className="absolute inset-0 bg-black/50" onClick={() => setDrawer(false)} />
+          <div className="absolute inset-y-0 left-0 flex w-72 max-w-[85vw] flex-col gap-5 overflow-y-auto border-r-2 border-edge bg-paper px-4 py-5">
             <div className="flex items-center justify-between">
               <Logo />
               <button onClick={() => setDrawer(false)} aria-label="Close menu" className="rounded p-1.5 text-ink-2 hover:bg-sunken">
@@ -189,12 +192,21 @@ export function Shell({ children }: { children: ReactNode }) {
       )}
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b border-line bg-paper/90 px-4 backdrop-blur sm:px-6">
+        <header className="sticky top-0 z-30 flex h-14 items-center gap-3 border-b-2 border-edge bg-paper/90 px-4 backdrop-blur sm:px-6">
           <button onClick={() => setDrawer(true)} aria-label="Open menu" className="-ml-1 rounded p-1.5 text-ink-2 hover:bg-sunken lg:hidden">
             <Menu className="size-5" />
           </button>
           <div className="lg:hidden">
             <Logo />
+          </div>
+          <div className="eyebrow hidden items-center gap-4 text-ink-3 lg:flex">
+            <span className="inline-flex items-center gap-1.5 rounded-md border-[1.5px] border-edge bg-surface px-2 py-1 text-ink">
+              <span className="size-1.5 rounded-full bg-accent" aria-hidden /> Solana mainnet
+            </span>
+            <span>
+              <kbd className="num rounded border-[1.5px] border-line-strong bg-surface px-1 text-ink-2">⌘K</kbd> search
+            </span>
+            <span>Free · no sign-up</span>
           </div>
           <button onClick={() => setPaletteOpen(true)} aria-label="Search" className="ml-auto rounded p-1.5 text-ink-2 hover:bg-sunken lg:hidden">
             <Search className="size-5" />

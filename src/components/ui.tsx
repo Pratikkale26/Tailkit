@@ -22,14 +22,16 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
       ref={ref}
       disabled={disabled || loading}
       className={cx(
-        "inline-flex items-center justify-center gap-2 rounded-md font-medium whitespace-nowrap transition-colors disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-2 rounded-lg border-2 font-semibold whitespace-nowrap transition-[transform,box-shadow,background-color] duration-100 disabled:cursor-not-allowed disabled:opacity-50",
+        variant !== "ghost" &&
+          "border-edge shadow-hard-sm enabled:hover:-translate-x-px enabled:hover:-translate-y-px enabled:hover:shadow-hard enabled:active:translate-x-0.5 enabled:active:translate-y-0.5 enabled:active:shadow-none",
         size === "sm" && "h-8 px-3 text-[13px]",
         size === "md" && "h-10 px-4 text-sm",
         size === "lg" && "h-12 px-5 text-[15px]",
-        variant === "primary" && "bg-accent text-accent-ink hover:brightness-110",
-        variant === "secondary" && "border border-line-strong bg-surface text-ink hover:bg-sunken",
-        variant === "ghost" && "text-ink-2 hover:bg-sunken hover:text-ink",
-        variant === "danger" && "bg-danger text-white hover:brightness-110",
+        variant === "primary" && "bg-brand text-brand-ink",
+        variant === "secondary" && "bg-surface text-ink",
+        variant === "ghost" && "border-transparent text-ink-2 hover:bg-sunken hover:text-ink",
+        variant === "danger" && "bg-danger text-white",
         className,
       )}
       {...rest}
@@ -43,7 +45,7 @@ export const Button = forwardRef<HTMLButtonElement, BtnProps>(function Button(
 export function Field({ label, hint, error, children, className }: { label?: string; hint?: ReactNode; error?: string | null; children: ReactNode; className?: string }) {
   return (
     <label className={cx("flex flex-col gap-1.5", className)}>
-      {label && <span className="text-[13px] font-medium text-ink-2">{label}</span>}
+      {label && <span className="eyebrow text-ink-2">{label}</span>}
       {children}
       {error ? <span className="text-[13px] text-danger">{error}</span> : hint ? <span className="text-[12px] text-ink-3">{hint}</span> : null}
     </label>
@@ -51,7 +53,7 @@ export function Field({ label, hint, error, children, className }: { label?: str
 }
 
 const inputCls =
-  "h-10 w-full rounded-md border border-line-strong bg-surface px-3 text-sm text-ink placeholder:text-ink-3 outline-none transition-colors focus:border-accent aria-[invalid=true]:border-danger";
+  "field h-11 w-full px-3 text-sm text-ink placeholder:text-ink-3 outline-none transition-shadow focus:shadow-[3px_3px_0_0_var(--brand)] aria-[invalid=true]:border-danger";
 
 export const Input = forwardRef<HTMLInputElement, InputHTMLAttributes<HTMLInputElement> & { mono?: boolean }>(function Input({ className, mono, ...rest }, ref) {
   return <input ref={ref} className={cx(inputCls, mono && "num", className)} spellCheck={false} autoComplete="off" {...rest} />;
@@ -70,10 +72,10 @@ export function Select({ className, children, ...rest }: SelectHTMLAttributes<HT
 
 export function Panel({ title, action, children, className, pad = true }: { title?: ReactNode; action?: ReactNode; children: ReactNode; className?: string; pad?: boolean }) {
   return (
-    <section className={cx("rounded-lg border border-line bg-surface", className)}>
+    <section className={cx("card overflow-hidden", className)}>
       {(title || action) && (
-        <header className="flex min-h-11 items-center justify-between gap-3 border-b border-line px-4 py-2">
-          <h3 className="text-[13px] font-semibold tracking-wide text-ink-2 uppercase">{title}</h3>
+        <header className="flex min-h-12 flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b-2 border-edge bg-sunken px-4 py-2">
+          <h3 className="eyebrow text-ink">{title}</h3>
           {action}
         </header>
       )}
@@ -85,8 +87,8 @@ export function Panel({ title, action, children, className, pad = true }: { titl
 export function Stat({ label, value, sub, tone }: { label: string; value: ReactNode; sub?: ReactNode; tone?: "good" | "bad" | "warn" }) {
   return (
     <div className="flex min-w-0 flex-col gap-1">
-      <span className="text-[12px] text-ink-3">{label}</span>
-      <span className={cx("num truncate text-xl font-semibold", tone === "good" && "text-accent", tone === "bad" && "text-danger", tone === "warn" && "text-warn")}>{value}</span>
+      <span className="eyebrow text-[10.5px] text-ink-3">{label}</span>
+      <span className={cx("headline truncate text-2xl", tone === "good" && "text-accent", tone === "bad" && "text-danger", tone === "warn" && "text-warn")}>{value}</span>
       {sub && <span className="num text-[12px] text-ink-3">{sub}</span>}
     </div>
   );
@@ -96,11 +98,11 @@ export function Badge({ tone = "neutral", children, className }: { tone?: "neutr
   return (
     <span
       className={cx(
-        "inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[11px] font-semibold tracking-wide uppercase",
-        tone === "neutral" && "bg-sunken text-ink-2",
-        tone === "good" && "bg-accent-soft text-accent",
-        tone === "bad" && "bg-danger-soft text-danger",
-        tone === "warn" && "bg-warn-soft text-warn",
+        "eyebrow inline-flex items-center gap-1 rounded-md border-[1.5px] px-1.5 py-0.5 text-[10.5px] whitespace-nowrap",
+        tone === "neutral" && "border-line-strong bg-sunken text-ink-2",
+        tone === "good" && "border-accent bg-accent-soft text-accent",
+        tone === "bad" && "border-danger bg-danger-soft text-danger",
+        tone === "warn" && "border-warn bg-warn-soft text-warn",
         className,
       )}
     >
@@ -111,7 +113,7 @@ export function Badge({ tone = "neutral", children, className }: { tone?: "neutr
 
 export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void }) {
   return (
-    <div role="tablist" className="no-scrollbar flex overflow-x-auto border-b border-line sm:gap-1">
+    <div role="tablist" className="no-scrollbar -mx-1 flex gap-1.5 overflow-x-auto px-1 pt-1 pb-2">
       {tabs.map((t) => (
         <button
           key={t.id}
@@ -119,8 +121,8 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
           aria-selected={value === t.id}
           onClick={() => onChange(t.id)}
           className={cx(
-            "-mb-px shrink-0 border-b-2 px-2.5 py-2 text-[13px] font-medium whitespace-nowrap transition-colors sm:px-3 sm:text-sm",
-            value === t.id ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink",
+            "shrink-0 rounded-lg border-2 px-3 py-1.5 text-[13px] font-semibold whitespace-nowrap transition-colors sm:px-3.5 sm:text-sm",
+            value === t.id ? "border-edge bg-ink text-paper shadow-hard-sm" : "border-transparent text-ink-2 hover:border-edge hover:text-ink",
           )}
         >
           {t.label}
@@ -132,7 +134,7 @@ export function Tabs<T extends string>({ tabs, value, onChange }: { tabs: { id: 
 
 export function Segmented<T extends string>({ options, value, onChange, size = "md" }: { options: { id: T; label: ReactNode }[]; value: T; onChange: (v: T) => void; size?: "sm" | "md" }) {
   return (
-    <div className={cx("inline-flex rounded-md border border-line-strong bg-sunken p-0.5", size === "sm" ? "h-8" : "h-10")}>
+    <div className={cx("inline-flex gap-0.5 rounded-lg border-2 border-edge bg-surface p-0.5", size === "sm" ? "h-8" : "h-10")}>
       {options.map((o) => (
         <button
           key={o.id}
@@ -140,9 +142,9 @@ export function Segmented<T extends string>({ options, value, onChange, size = "
           aria-pressed={value === o.id}
           onClick={() => onChange(o.id)}
           className={cx(
-            "rounded-[5px] px-3 font-medium whitespace-nowrap transition-colors",
+            "rounded-md px-3 font-semibold whitespace-nowrap transition-colors",
             size === "sm" ? "text-[12px]" : "text-[13px]",
-            value === o.id ? "bg-surface text-ink shadow-[0_0_0_1px_var(--line-strong)]" : "text-ink-3 hover:text-ink",
+            value === o.id ? "bg-ink text-paper" : "text-ink-2 hover:bg-sunken hover:text-ink",
           )}
         >
           {o.label}
@@ -162,11 +164,11 @@ export function Toggle({ checked, onChange, label, hint }: { checked: boolean; o
         role="switch"
         aria-checked={checked}
         onClick={() => onChange(!checked)}
-        className={cx("relative mt-0.5 h-5 w-9 shrink-0 rounded-full transition-colors", checked ? "bg-accent" : "bg-line-strong")}
+        className={cx("relative mt-0.5 h-6 w-11 shrink-0 rounded-full border-2 border-edge transition-colors", checked ? "bg-brand" : "bg-sunken")}
       >
-        <span className={cx("absolute top-0.5 size-4 rounded-full bg-white transition-all", checked ? "left-[18px]" : "left-0.5")} />
+        <span className={cx("absolute top-0.5 size-4 rounded-full border-2 border-edge bg-surface transition-all", checked ? "left-[22px]" : "left-0.5")} />
       </button>
-      <label htmlFor={id} className="cursor-pointer text-sm">
+      <label htmlFor={id} className="cursor-pointer text-sm whitespace-nowrap">
         <span className="text-ink">{label}</span>
         {hint && <span className="block text-[12px] text-ink-3">{hint}</span>}
       </label>
@@ -179,7 +181,7 @@ export function Checkbox({ checked, indeterminate, onChange, disabled, label }: 
     <input
       type="checkbox"
       aria-label={label}
-      className="size-4 cursor-pointer accent-[var(--accent)] disabled:cursor-not-allowed disabled:opacity-40"
+      className="size-4 cursor-pointer accent-[var(--ink)] disabled:cursor-not-allowed disabled:opacity-40"
       checked={checked}
       disabled={disabled}
       ref={(el) => {
@@ -206,7 +208,7 @@ export function LoadingRows({ rows = 4 }: { rows?: number }) {
 
 export function ErrorState({ title = "Something went wrong", message, onRetry }: { title?: string; message?: string; onRetry?: () => void }) {
   return (
-    <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border border-danger/30 bg-danger-soft p-4">
+    <div role="alert" className="flex flex-col items-start gap-3 rounded-lg border-2 border-danger bg-danger-soft p-4">
       <div className="flex items-center gap-2 font-medium text-danger">
         <AlertTriangle className="size-4" aria-hidden /> {title}
       </div>
@@ -222,9 +224,11 @@ export function ErrorState({ title = "Something went wrong", message, onRetry }:
 
 export function EmptyState({ title, message, action }: { title: string; message?: ReactNode; action?: ReactNode }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-lg border border-dashed border-line-strong px-6 py-10 text-center">
-      <Inbox className="size-6 text-ink-3" aria-hidden />
-      <p className="font-medium">{title}</p>
+    <div className="flex flex-col items-center gap-2 rounded-lg border-2 border-dashed border-line-strong px-6 py-10 text-center">
+      <span className="mb-1 flex size-11 items-center justify-center rounded-lg border-2 border-edge bg-surface shadow-hard-sm">
+        <Inbox className="size-5 text-ink" aria-hidden />
+      </span>
+      <p className="headline text-lg">{title}</p>
       {message && <p className="max-w-md text-sm text-ink-3">{message}</p>}
       {action}
     </div>
@@ -235,11 +239,11 @@ export function Notice({ tone = "neutral", children }: { tone?: "neutral" | "war
   return (
     <div
       className={cx(
-        "rounded-md border px-3 py-2 text-[13px] leading-relaxed",
-        tone === "neutral" && "border-line bg-sunken text-ink-2",
-        tone === "warn" && "border-warn/30 bg-warn-soft text-ink",
-        tone === "bad" && "border-danger/30 bg-danger-soft text-ink",
-        tone === "good" && "border-accent/30 bg-accent-soft text-ink",
+        "rounded-lg border-2 px-3.5 py-2.5 text-[13px] leading-relaxed",
+        tone === "neutral" && "border-line-strong bg-sunken text-ink-2",
+        tone === "warn" && "border-warn bg-warn-soft text-ink",
+        tone === "bad" && "border-danger bg-danger-soft text-ink",
+        tone === "good" && "border-accent bg-accent-soft text-ink",
       )}
     >
       {children}
@@ -251,13 +255,13 @@ export function Notice({ tone = "neutral", children }: { tone?: "neutral" | "war
 export function ShowData({ sources, raw }: { sources: string[]; raw?: unknown }) {
   const [open, setOpen] = useState(false);
   return (
-    <div className="rounded-lg border border-line">
-      <button onClick={() => setOpen(!open)} className="flex w-full items-center gap-2 px-4 py-2.5 text-[13px] font-medium text-ink-2 hover:text-ink" aria-expanded={open}>
+    <div className="rounded-lg border-2 border-dashed border-line-strong">
+      <button onClick={() => setOpen(!open)} className="eyebrow flex w-full items-center gap-2 px-4 py-3 text-ink-2 hover:text-ink" aria-expanded={open}>
         <Code2 className="size-4" aria-hidden /> Show the data
         <ChevronDown className={cx("ml-auto size-4 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
       {open && (
-        <div className="flex flex-col gap-3 border-t border-line px-4 py-3">
+        <div className="flex flex-col gap-3 border-t-2 border-dashed border-line-strong px-4 py-3">
           <ul className="flex flex-col gap-1">
             {sources.map((s) => (
               <li key={s} className="num text-[12px] break-all text-ink-2">
@@ -275,16 +279,22 @@ export function ShowData({ sources, raw }: { sources: string[]; raw?: unknown })
 /** The one-sentence answer that opens every result. */
 export function Answer({ children, tone }: { children: ReactNode; tone?: "good" | "bad" | "warn" }) {
   return (
-    <p
-      className={cx(
-        "text-xl leading-snug font-semibold text-balance sm:text-2xl",
-        tone === "good" && "text-accent",
-        tone === "bad" && "text-danger",
-        tone === "warn" && "text-warn",
-      )}
-    >
-      {children}
-    </p>
+    <div className="flex gap-3.5">
+      <span
+        aria-hidden
+        className={cx("w-1.5 shrink-0 rounded-full", tone === "good" ? "bg-accent" : tone === "bad" ? "bg-danger" : tone === "warn" ? "bg-warn" : "bg-brand")}
+      />
+      <p
+        className={cx(
+          "headline text-[22px] leading-[1.15] text-balance sm:text-[28px]",
+          tone === "good" && "text-accent",
+          tone === "bad" && "text-danger",
+          tone === "warn" && "text-warn",
+        )}
+      >
+        {children}
+      </p>
+    </div>
   );
 }
 
@@ -359,19 +369,19 @@ export function Modal({ open, onClose, title, children, footer, wide }: { open: 
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-4" role="dialog" aria-modal aria-label={typeof title === "string" ? title : undefined}>
-      <div className="absolute inset-0 bg-black/45" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/55" onClick={onClose} />
       <div
-        className={cx("relative flex max-h-[92dvh] w-full flex-col rounded-t-xl border border-line bg-surface sm:rounded-lg", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}
+        className={cx("relative flex max-h-[92dvh] w-full flex-col rounded-t-xl border-2 border-edge bg-surface shadow-hard-lg sm:rounded-xl", wide ? "sm:max-w-2xl" : "sm:max-w-lg")}
         onKeyDown={(e) => e.key === "Escape" && onClose()}
       >
-        <header className="flex items-center justify-between gap-3 border-b border-line px-5 py-3.5">
-          <h2 className="font-semibold">{title}</h2>
+        <header className="flex items-center justify-between gap-3 border-b-2 border-edge px-5 py-3.5">
+          <h2 className="headline text-lg">{title}</h2>
           <button onClick={onClose} aria-label="Close" className="rounded p-1 text-ink-3 hover:bg-sunken hover:text-ink">
             <XIcon className="size-4" />
           </button>
         </header>
         <div className="overflow-y-auto px-5 py-4">{children}</div>
-        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t border-line px-5 py-3.5">{footer}</footer>}
+        {footer && <footer className="flex flex-wrap items-center justify-end gap-2 border-t-2 border-edge px-5 py-3.5">{footer}</footer>}
       </div>
     </div>
   );

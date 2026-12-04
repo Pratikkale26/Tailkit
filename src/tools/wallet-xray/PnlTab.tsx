@@ -36,7 +36,7 @@ export function PnlTab({ d }: { d: XrayData }) {
       <Answer tone={total >= 0 ? "good" : "bad"}>
         {total >= 0 ? "Up" : "Down"} {usd(Math.abs(total))} overall: {signed(p.realizedUsd)} already taken, {signed(p.unrealizedUsd)} still on paper.
       </Answer>
-      <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
         <Stat label="Realised" value={signed(p.realizedUsd)} tone={p.realizedUsd >= 0 ? "good" : "bad"} sub="from sells" />
         <Stat label="Unrealised" value={signed(p.unrealizedUsd)} tone={p.unrealizedUsd >= 0 ? "good" : "bad"} sub="still held" />
         <Stat label="Win rate" value={`${winRate.toFixed(0)}%`} sub={`${winners.length} up · ${losers.length} down`} />
@@ -113,7 +113,7 @@ export function PnlTab({ d }: { d: XrayData }) {
 
 function Highlight({ label, r }: { label: string; r: { symbol: string; image?: string; total: number; boughtUsd: number } }) {
   return (
-    <div className="flex items-center gap-3 rounded-lg border border-line bg-surface p-4">
+    <div className="flex items-center gap-3 card p-4">
       <TokenAvatar src={r.image} symbol={r.symbol} size={32} />
       <div className="min-w-0">
         <p className="text-[12px] text-ink-3">{label}</p>

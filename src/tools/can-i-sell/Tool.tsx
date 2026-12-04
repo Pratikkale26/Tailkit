@@ -115,7 +115,7 @@ export default function CanISell() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5 lg:grid-cols-[1.6fr_1fr_auto]">
+      <div className="grid gap-4 card p-4 sm:p-5 lg:grid-cols-[1.6fr_1fr_auto]">
         <Field label="Token to sell">
           <TokenPicker value={token} onSelect={setToken} autoFocus={!token} />
         </Field>
@@ -194,7 +194,7 @@ export default function CanISell() {
           )}
 
           {m && (
-            <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
               <Stat label="Market value" value={usd(m.usdIn)} sub={`at ${usd(data.token.priceUsd)} (Coingecko)`} />
               <Stat label="You'd receive" value={usd(m.usdOut)} sub={`${(Number(m.quote.outAmount) / 10 ** OUT[outKey].decimals).toLocaleString("en-US", { maximumFractionDigits: 4 })} ${OUT[outKey].symbol}`} />
               <Stat label="Lost to the sale" value={`${(m.loss * 100).toFixed(2)}%`} sub={usd(Math.max(0, m.usdIn - m.usdOut))} tone={tone} />

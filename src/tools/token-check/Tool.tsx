@@ -133,7 +133,7 @@ function ReportView({ address, r }: { address: string; r: Report }) {
       </div>
 
       {/* Verdict */}
-      <section className={cx("flex flex-col gap-3 rounded-lg border p-5", L.tone === "good" && "border-accent/30 bg-accent-soft", L.tone === "warn" && "border-warn/30 bg-warn-soft", L.tone === "bad" && "border-danger/30 bg-danger-soft", !L.tone && "border-line bg-surface")}>
+      <section className={cx("flex flex-col gap-3 rounded-xl border-2 p-5 shadow-hard sm:p-6", L.tone === "good" && "border-accent bg-accent-soft", L.tone === "warn" && "border-warn bg-warn-soft", L.tone === "bad" && "border-danger bg-danger-soft", !L.tone && "border-edge bg-surface")}>
         <div className="flex items-center gap-2">
           <ShieldAlert className="size-5" aria-hidden />
           <Badge tone={L.tone === "good" ? "good" : L.tone === "warn" ? "warn" : L.tone === "bad" ? "bad" : "neutral"}>{L.label}</Badge>
@@ -157,7 +157,7 @@ function ReportView({ address, r }: { address: string; r: Report }) {
 
       {/* Key numbers */}
       {t && (
-        <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-3 lg:grid-cols-6">
+        <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-3 lg:grid-cols-6">
           <Stat label="Price" value={usd(t.priceUsd)} sub={topPool ? `${pct(topPool.change24h)} 24h` : undefined} tone={topPool ? (topPool.change24h >= 0 ? "good" : "bad") : undefined} />
           <Stat label="Market cap" value={t.marketCapUsd ? usd(t.marketCapUsd, { compact: true }) : "—"} sub={`FDV ${usd(t.fdvUsd, { compact: true })}`} />
           {liquidity === 0 && r.pools?.some((p) => isSuspiciousPool(p)) ? (

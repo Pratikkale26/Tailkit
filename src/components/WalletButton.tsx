@@ -44,7 +44,7 @@ export function WalletButton({ className, size = "sm" }: { className?: string; s
         <ChevronDown className="size-3.5 text-ink-3" aria-hidden />
       </Button>
       {open && (
-        <div role="menu" className="absolute right-0 z-50 mt-1 w-48 rounded-md border border-line bg-surface p-1 text-sm">
+        <div role="menu" className="absolute right-0 z-50 mt-1 w-48 rounded-lg border-2 border-edge bg-surface shadow-hard p-1 text-sm">
           <MenuItem
             onClick={async () => {
               await navigator.clipboard.writeText(addr);

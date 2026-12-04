@@ -16,27 +16,47 @@ export async function ogOptions() {
   };
 }
 
-const C = { paper: "#f7f6f2", ink: "#16150f", ink2: "#4a4840", ink3: "#85827a", line: "#e3e0d7", accent: "#0b7a4b" };
+const C = { paper: "#f3f1ea", ink: "#111110", ink2: "#3f3e39", brand: "#c4f135", white: "#ffffff" };
 
 export function OgCard({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
   return (
-    <div style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: "space-between", background: C.paper, padding: "72px 80px", fontFamily: "Geist" }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 18 }}>
-        <svg width="56" height="56" viewBox="0 0 24 24">
-          <rect width="24" height="24" rx="5" fill={C.ink} />
-          <path d="M5 6c1.5 0 2.5 2 3.5 5s2.5 6 5.5 6.5c2 .3 3.5.2 5 .2" fill="none" stroke={C.paper} strokeWidth="2" strokeLinecap="round" />
-          <circle cx="5" cy="6" r="1.6" fill={C.accent} />
-        </svg>
-        <span style={{ fontSize: 40, fontWeight: 600, color: C.ink, letterSpacing: -1 }}>tailkit</span>
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
-        <span style={{ fontSize: 22, color: C.accent, textTransform: "uppercase", letterSpacing: 3, fontWeight: 600 }}>{eyebrow}</span>
-        <span style={{ fontSize: 68, fontWeight: 600, color: C.ink, letterSpacing: -2, lineHeight: 1.05 }}>{title}</span>
-        <span style={{ fontSize: 30, fontWeight: 400, color: C.ink2, lineHeight: 1.35, maxWidth: 980 }}>{body}</span>
-      </div>
-      <div style={{ display: "flex", justifyContent: "space-between", borderTop: `2px solid ${C.line}`, paddingTop: 26, fontSize: 24, fontWeight: 400, color: C.ink3 }}>
-        <span>Free · no sign-up · no fees</span>
-        <span>Powered by Coingecko API</span>
+    <div style={{ width: "100%", height: "100%", display: "flex", background: C.paper, padding: 48, fontFamily: "Geist" }}>
+      <div
+        style={{
+          flex: 1,
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "space-between",
+          background: C.white,
+          border: `4px solid ${C.ink}`,
+          borderRadius: 28,
+          boxShadow: `12px 12px 0 0 ${C.ink}`,
+          padding: "48px 56px",
+        }}
+      >
+        <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
+            <svg width="60" height="60" viewBox="0 0 28 28">
+              <rect x="1" y="1" width="26" height="26" rx="7" fill={C.brand} stroke={C.ink} strokeWidth="2" />
+              <path d="M7 8c1.6 0 2.8 2.2 3.9 5.5s2.8 6.6 6.1 7.2c2.2.3 3.6.2 5.2.2" fill="none" stroke={C.ink} strokeWidth="2.4" strokeLinecap="round" />
+              <circle cx="7" cy="8" r="1.9" fill={C.ink} />
+            </svg>
+            <span style={{ fontSize: 40, fontWeight: 600, color: C.ink, letterSpacing: -1, textTransform: "uppercase" }}>Tailkit</span>
+          </div>
+          <span
+            style={{ fontSize: 22, fontWeight: 600, color: C.ink, background: C.brand, border: `3px solid ${C.ink}`, borderRadius: 10, padding: "8px 16px", textTransform: "uppercase", letterSpacing: 2 }}
+          >
+            {eyebrow}
+          </span>
+        </div>
+        <div style={{ display: "flex", flexDirection: "column", gap: 18 }}>
+          <span style={{ fontSize: 70, fontWeight: 600, color: C.ink, letterSpacing: -2.5, lineHeight: 1, textTransform: "uppercase" }}>{title}</span>
+          <span style={{ fontSize: 30, fontWeight: 400, color: C.ink2, lineHeight: 1.35, maxWidth: 960 }}>{body}</span>
+        </div>
+        <div style={{ display: "flex", justifyContent: "space-between", borderTop: `3px solid ${C.ink}`, paddingTop: 22, fontSize: 24, fontWeight: 600, color: C.ink, textTransform: "uppercase", letterSpacing: 1 }}>
+          <span>Free · no sign-up · no fees</span>
+          <span>Powered by Coingecko API</span>
+        </div>
       </div>
     </div>
   );

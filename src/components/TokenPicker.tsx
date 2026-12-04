@@ -56,7 +56,7 @@ export function TokenPicker({
           type="button"
           onClick={() => setEditing(true)}
           aria-label="Change token"
-          className="flex h-11 w-full items-center gap-2.5 rounded-md border border-line-strong bg-surface px-2 text-left text-sm hover:border-ink-3"
+          className="flex h-11 w-full items-center gap-2.5 field px-2 text-left text-sm hover:border-ink-3"
         >
           <TokenAvatar src={picked.data?.image} symbol={picked.data?.symbol ?? "?"} size={28} />
           <span className="min-w-0 flex-1 truncate">
@@ -108,7 +108,7 @@ export function TokenPicker({
           placeholder={placeholder}
           spellCheck={false}
           autoComplete="off"
-          className="num h-11 w-full rounded-md border border-line-strong bg-surface pr-10 pl-9 text-sm text-ink outline-none placeholder:font-sans placeholder:text-ink-3 focus:border-accent"
+          className="num h-11 w-full field pr-10 pl-9 text-sm text-ink outline-none placeholder:font-sans placeholder:text-ink-3 focus:shadow-[3px_3px_0_0_var(--brand)]"
           role="combobox"
           aria-expanded={searching}
           aria-controls={listId}
@@ -128,7 +128,7 @@ export function TokenPicker({
           </button>
         )}
         {searching && (
-          <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-md border border-line bg-surface p-1">
+          <ul id={listId} role="listbox" className="absolute z-20 mt-1 max-h-80 w-full overflow-y-auto rounded-lg border-2 border-edge bg-surface shadow-hard p-1">
             {loading && <li className="px-3 py-2.5 text-sm text-ink-3">Searching…</li>}
             {error && <li className="px-3 py-2.5 text-sm text-danger">Search failed: {error}</li>}
             {hits && hits.length === 0 && <li className="px-3 py-2.5 text-sm text-ink-3">No Solana tokens match “{query}”.</li>}
@@ -166,7 +166,7 @@ export function TokenPicker({
               key={t.address}
               type="button"
               onClick={() => choose(t.address)}
-              className="num rounded border border-line px-2 py-0.5 text-[12px] text-ink-2 hover:border-line-strong hover:text-ink"
+              className="num rounded-md border-[1.5px] border-line-strong bg-surface px-2 py-0.5 text-[12px] text-ink-2 hover:border-edge hover:bg-brand hover:text-brand-ink"
             >
               {t.symbol}
             </button>

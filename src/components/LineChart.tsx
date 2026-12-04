@@ -198,7 +198,7 @@ export function LineChart({ series, height = 280, format, reference, markers = [
       </svg>
       {snapT != null && (
         <div
-          className="pointer-events-none absolute top-2 z-10 min-w-40 rounded-md border border-line-strong bg-surface px-3 py-2 text-[12px]"
+          className="pointer-events-none absolute top-2 z-10 min-w-40 field px-3 py-2 text-[12px]"
           style={x(snapT) > width / 2 ? { right: width - x(snapT) + 12 } : { left: x(snapT) + 12 }}
         >
           <p className="mb-1 font-medium">{xFormat ? xFormat(snapT) : new Date(snapT).toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" })}</p>

@@ -115,7 +115,7 @@ export default function Converter() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="rounded-lg border border-line bg-surface">
+      <div className="card">
         <div className="p-4 sm:p-5">{toFiat ? tokenSide : fiatSide}</div>
         <div className="relative border-t border-line">
           <button
@@ -128,7 +128,7 @@ export default function Converter() {
               }
             }}
             aria-label="Swap direction"
-            className="absolute top-0 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border border-line-strong bg-surface text-ink-2 hover:text-ink"
+            className="absolute top-0 left-1/2 flex size-9 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-edge bg-surface text-ink shadow-hard-sm hover:bg-brand hover:text-brand-ink"
           >
             <ArrowDownUp className="size-4" />
           </button>

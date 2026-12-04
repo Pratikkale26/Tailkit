@@ -47,7 +47,7 @@ function List({ onPick }: { onPick: (id: string) => void }) {
         />
         <div className="relative w-full sm:w-56">
           <Search className="pointer-events-none absolute top-1/2 left-2.5 size-3.5 -translate-y-1/2 text-ink-3" aria-hidden />
-          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter, e.g. NVDA" aria-label="Filter" className="h-10 w-full rounded-md border border-line-strong bg-surface pr-2 pl-8 text-sm outline-none focus:border-accent" />
+          <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Filter, e.g. NVDA" aria-label="Filter" className="h-10 w-full field pr-2 pl-8 text-sm outline-none focus:shadow-[3px_3px_0_0_var(--brand)]" />
         </div>
         <Badge tone={market.open ? "good" : "warn"} className="sm:ml-auto">
           {market.label}
@@ -183,7 +183,7 @@ function Detail({ id, onBack }: { id: string; onBack: () => void }) {
             <Answer>{data.symbol} has no tokenized version on Solana that Coingecko tracks.</Answer>
           )}
 
-          <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
             <Stat label="Reference price" value={usd(data.ref)} sub={`${pct(data.change24h)} 24h`} />
             <Stat label="24h range" value={`${usd(data.low24h)} – ${usd(data.high24h)}`} />
             <Stat label="On Solana" value={data.top?.price != null ? usd(data.top.price) : "—"} sub={data.top?.symbol} />

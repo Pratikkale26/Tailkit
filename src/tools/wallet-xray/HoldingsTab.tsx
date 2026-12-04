@@ -54,7 +54,7 @@ export function HoldingsTab({ d, exits }: { d: XrayData; exits: { data?: Map<str
         Worth {usd(d.totalUsd)} across {rows.length} token{rows.length > 1 ? "s" : ""}
         {exits.data && measuredValue > 0 ? `. Selling it all right now would get about ${usd(cashOut)}.` : "."}
       </Answer>
-      <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
         <Stat label="Total value" value={usd(d.totalUsd)} />
         <Stat label="24h change" value={`${changeUsd >= 0 ? "+" : "−"}${usd(Math.abs(changeUsd))}`} tone={changeUsd >= 0 ? "good" : "bad"} />
         <Stat

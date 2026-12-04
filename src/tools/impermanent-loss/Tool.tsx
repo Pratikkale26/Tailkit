@@ -168,7 +168,7 @@ function RealPool() {
             {pools.loading && <LoadingRows rows={4} />}
             {pools.error && <ErrorState title="Couldn't load pools" message={pools.error} onRetry={pools.retry} />}
             {pools.data && (
-              <ul className="divide-y divide-line rounded-md border border-line">
+              <ul className="divide-y divide-line rounded-lg border-2 border-line-strong">
                 {[...pools.data]
                   .sort((a, b) => Number(isSuspiciousPool(a)) - Number(isSuspiciousPool(b)) || b.reserveUsd - a.reserveUsd)
                   .slice(0, 10)
@@ -182,7 +182,7 @@ function RealPool() {
       )}
 
       {poolAddr && (
-        <div className="flex flex-col gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5">
+        <div className="flex flex-col gap-4 card p-4 sm:p-5">
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <span className="font-medium">{data?.pool.name ?? short(poolAddr)}</span>
             {data && <Badge>{data.pool.dex}</Badge>}
@@ -220,7 +220,7 @@ function RealPool() {
             </Answer>
             <ShareButton />
           </div>
-          <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
             <Stat label="Impermanent loss" value={signedPct(result.last.il * 100)} sub={signedUsd(result.last.lp - result.last.hold)} tone={result.last.il < -0.001 ? "bad" : undefined} />
             <Stat label="Fees earned (est.)" value={usd(result.fees)} sub={`${((result.fees / amount / result.days) * 365 * 100).toFixed(1)}% a year, pool average`} tone="good" />
             <Stat label="Net vs holding" value={signedUsd(result.last.lpFees - result.last.hold)} tone={result.last.lpFees >= result.last.hold ? "good" : "bad"} />
@@ -316,7 +316,7 @@ function WhatIf() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
+      <div className="grid gap-4 card p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-3">
         <Field label="Token A price change (%)" hint="e.g. SOL goes from $100 to $200 = 100">
           <Input mono inputMode="decimal" value={aText} onChange={(e) => setA(e.target.value)} />
         </Field>
@@ -346,7 +346,7 @@ function WhatIf() {
             </Answer>
             <ShareButton />
           </div>
-          <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
             <Stat label="If you held" value={usd(out.hold)} />
             <Stat label="In the pool" value={usd(out.lp)} sub="before fees" />
             <Stat label="Fees" value={usd(out.fees)} tone={out.fees > 0 ? "good" : undefined} />

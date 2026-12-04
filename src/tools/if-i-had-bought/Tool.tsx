@@ -91,7 +91,7 @@ export default function IfIHadBought() {
 
   return (
     <div className="flex flex-col gap-6">
-      <div className="grid gap-4 rounded-lg border border-line bg-surface p-4 sm:p-5 lg:grid-cols-[2fr_1fr_1fr]">
+      <div className="grid gap-4 card p-4 sm:p-5 lg:grid-cols-[2fr_1fr_1fr]">
         <Field label="Token">
           <TokenPicker value={token} onSelect={setToken} autoFocus={!token} />
         </Field>
@@ -104,7 +104,7 @@ export default function IfIHadBought() {
               ["1Y", 365],
               ["2Y", 730],
             ].map(([l, d]) => (
-              <button key={l} onClick={() => setDate(iso(today - (d as number) * DAY))} className="num rounded border border-line px-1.5 py-0.5 text-[12px] text-ink-2 hover:border-line-strong hover:text-ink">
+              <button key={l} onClick={() => setDate(iso(today - (d as number) * DAY))} className="num rounded-md border-[1.5px] border-line-strong bg-surface px-1.5 py-0.5 text-[12px] text-ink-2 hover:border-edge hover:bg-brand hover:text-brand-ink">
                 {l}
               </button>
             ))}
@@ -126,7 +126,7 @@ export default function IfIHadBought() {
                   setAmountText(String(a));
                   setAmountParam(String(a));
                 }}
-                className="num rounded border border-line px-1.5 py-0.5 text-[12px] text-ink-2 hover:border-line-strong hover:text-ink"
+                className="num rounded-md border-[1.5px] border-line-strong bg-surface px-1.5 py-0.5 text-[12px] text-ink-2 hover:border-edge hover:bg-brand hover:text-brand-ink"
               >
                 ${a.toLocaleString()}
               </button>
@@ -154,7 +154,7 @@ export default function IfIHadBought() {
           </div>
           {r.lateStart && <Notice tone="neutral">{data.token.symbol} had no price on that date, so this uses its first trading day, {nice(r.main.buy.t)}.</Notice>}
 
-          <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+          <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
             <Stat label="You'd hold" value={`${r.main.units >= 1e6 ? new Intl.NumberFormat("en-US", { notation: "compact", maximumFractionDigits: 2 }).format(r.main.units) : r.main.units.toLocaleString("en-US", { maximumFractionDigits: r.main.units > 100 ? 0 : 4 })} ${data.token.symbol}`} sub={`bought at ${usd(r.main.buy.p)}`} />
             <Stat label="Best moment to sell" value={usd(r.peak.v)} sub={nice(r.peak.t)} tone="good" />
             <Stat label="Lowest point" value={usd(r.trough.v)} sub={nice(r.trough.t)} tone={r.trough.v < amount ? "bad" : undefined} />

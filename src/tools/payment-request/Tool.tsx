@@ -69,7 +69,7 @@ export default function PaymentRequest() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div className="grid gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-2 sm:p-5">
+      <div className="grid gap-4 card p-4 sm:grid-cols-2 sm:p-5">
         <Field label="Amount" error={amountText && !validAmount ? "Enter an amount above 0." : null}>
           <div className="flex gap-2">
             <Input mono inputMode="decimal" value={amountText} onChange={(e) => setAmount(e.target.value)} placeholder="500" autoFocus className="text-lg" />
@@ -256,7 +256,7 @@ function RequestView({ r, label, message, onNew }: { r: { url: string; reference
             </a>
             <CopyButton text={r.url} label="payment link" />
             {qr && (
-              <a href={qr} download={`pay-${r.amount}-${t.symbol}.png`} className="inline-flex h-10 items-center gap-2 rounded-md border border-line-strong px-4 text-sm font-medium hover:bg-sunken">
+              <a href={qr} download={`pay-${r.amount}-${t.symbol}.png`} className="inline-flex h-10 items-center gap-2 rounded-lg border-2 border-edge bg-surface px-4 text-sm font-semibold shadow-hard-sm transition-[transform,box-shadow] hover:-translate-x-px hover:-translate-y-px hover:shadow-hard">
                 <Download className="size-4" aria-hidden /> QR image
               </a>
             )}

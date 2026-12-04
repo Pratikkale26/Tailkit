@@ -150,7 +150,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
             : "Nothing to recover: every account holds something worth keeping."}
       </Answer>
 
-      <div className="grid grid-cols-2 gap-4 rounded-lg border border-line bg-surface p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
         <Stat label="Token accounts" value={rows.length.toLocaleString()} />
         <Stat label="SOL locked as rent" value={sol(totalRent)} sub={toUsd(totalRent)} />
         <Stat label="Empty accounts" value={counts.empty} />
@@ -249,7 +249,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
                 onChange={(e) => setQuery(e.target.value)}
                 placeholder="Filter by name or mint"
                 aria-label="Filter tokens"
-                className="h-8 w-full rounded-md border border-line-strong bg-surface pr-2 pl-8 text-[13px] outline-none focus:border-accent"
+                className="h-8 w-full field pr-2 pl-8 text-[13px] outline-none focus:shadow-[3px_3px_0_0_var(--brand)]"
               />
             </div>
             <Select value={sort} onChange={(e) => setSort(e.target.value as typeof sort)} className="h-8 text-[13px]" aria-label="Sort">
@@ -378,7 +378,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
       {runError && <Notice tone="bad">{runError}</Notice>}
 
       {/* Action bar */}
-      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-lg border border-line-strong bg-surface p-3 sm:flex-row sm:items-center">
+      <div className="sticky bottom-3 z-10 flex flex-col gap-3 rounded-xl border-2 border-edge bg-surface p-3 shadow-hard-lg sm:flex-row sm:items-center">
         {running ? (
           <p className="flex items-center gap-2 text-sm font-medium">
             <Loader2 className="size-4 animate-spin" aria-hidden /> {progress?.phase ?? "Working…"}
@@ -441,7 +441,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
               const items = plan.filter((p) => p.action === a);
               if (!items.length) return null;
               return (
-                <li key={a} className="rounded-md border border-line p-3">
+                <li key={a} className="rounded-lg border-2 border-line-strong p-3">
                   <p className="font-medium">
                     {ACTION_LABEL[a]}: {items.length} account{items.length > 1 ? "s" : ""}
                   </p>
@@ -474,7 +474,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
           </dl>
           <Notice tone="neutral">Every transaction is simulated before your wallet opens. If one fails, the rest still go through and you&apos;ll see exactly which.</Notice>
           {burns.length > 0 && (
-            <label className="flex cursor-pointer items-start gap-2.5 rounded-md border border-warn/40 bg-warn-soft p-3">
+            <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border-2 border-warn bg-warn-soft p-3">
               <input type="checkbox" className="mt-0.5 size-4 accent-[var(--accent)]" checked={ack} onChange={(e) => setAck(e.target.checked)} />
               <span>
                 Burning permanently destroys {burns.length} token{burns.length > 1 ? "s" : ""}. I&apos;ve checked {burns.length > 1 ? "they're" : "it's"} worthless.

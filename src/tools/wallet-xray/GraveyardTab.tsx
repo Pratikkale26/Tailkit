@@ -37,7 +37,7 @@ export function GraveyardTab({ d }: { d: XrayData }) {
       <Answer tone="bad">
         {graves.length} token{graves.length > 1 ? "s" : ""} lost 90% or more, burying {usd(buried)}.
       </Answer>
-      <div className="grid grid-cols-3 gap-4 rounded-lg border border-line bg-surface p-4">
+      <div className="grid grid-cols-3 gap-4 card p-4">
         <Stat label="Buried" value={usd(buried)} tone="bad" />
         <Stat label="Tombstones" value={graves.length} />
         <Stat label="Still in the wallet" value={stillHeld.length} sub={stillHeld.length ? "could be claimed as a loss" : undefined} />
