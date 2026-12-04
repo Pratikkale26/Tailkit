@@ -46,6 +46,16 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["pnl", "portfolio", "tax", "loss", "harvest", "csv", "pdf", "graveyard"],
   },
   {
+    slug: "nft-check",
+    title: "NFT Check",
+    job: "What your NFTs are worth at floor, and which ones are scam airdrops",
+    description:
+      "Every NFT in a wallet, valued at today's floor price for collections Coingecko tracks, with phishing airdrops flagged and explained and liquidity-position NFTs kept safe.",
+    category: "wallet",
+    icon: "Gem",
+    keywords: ["nft", "floor price", "scam nft", "spam", "phishing", "airdrop", "collection", "value"],
+  },
+  {
     slug: "token-check",
     title: "Token Safety Check",
     job: "Authorities, holders, liquidity and a live sell test on any token",

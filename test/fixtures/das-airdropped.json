@@ -1,0 +1,1853 @@
+[
+{
+"id": "JApaSzAv4YUJuaQhcWMSMBNhaKRYQ9CUnvbe8aXmU2gC",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "5000Jup For You 5000Jup.com",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher 5000jup.com"
+},
+"links": {
+"external_url": "https://5000jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "5to8n2M2zXpexCFytRotoUczDv6TTFVHT1x74Lw4SQZg",
+"collection_metadata": {
+"name": "5000Jup For You 5000Jup.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "HypcACHAsdJVe2e5T6Bh31Bd4BXUJTwcjQh7irv6s68t",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000$ WIF Lucky Drop WIFDROP.com",
+"description": "Random Drop event! https://WIFDROP.com"
+},
+"links": {
+"external_url": "https://Wifdrop.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "6XGjRV9VbUSdNpj7ZW47Lzxvx1ibuW3EVwHnoTVYCh7v",
+"collection_metadata": {
+"name": "3000$ WIF Lucky Drop WIFDROP.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Hr6c8LawkoCh3HgkQPnQHsHy4RKFoH5yYLZyYaWyrnBr",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "JUP Third round Drop",
+"description": "Active Staking Rewards is an innovative way to reward active participants with JUP, allowing them to accrue more voting power over-time, in the simplest way possible:Visit the domain shown in the picture and claim 888jup.com"
+},
+"links": {
+"external_url": "https://888jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "9jKHTzZDG4e87KzS8Rn711UaiJSQgF6TsRzWap6HuRiR",
+"collection_metadata": {
+"name": "JUP Third round Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "GnvgfXPXGgnM37uREfsfWn745iZWpXU8Qzo3ZGZHKAoZ",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "AB Early #02",
+"description": "Check jupnft . com​ and receive your $1000"
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "CBhfWiUrbKjDhBm4vwjSJsGefbh2tbzvgNqXurGXg3X6",
+"collection_metadata": {
+"name": "AB Early #02"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "GnLasnhmnPKpNGV76UYntFcBb8dbi3uff9WmfpDA7CWb",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Collect Box",
+"description": ""
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "CoLLiKtU3YV9HexsxXGFHjoLpCF8vPdivjTtvLCBhNn",
+"collection_metadata": {
+"name": "Collect NFT Voucher"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "GdRR3kgJVQtUVWxkGsuAbRVaZjqHX5VWfYbvxGfBbcga",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "AB Early #001",
+"description": "Check jupnext . com​ and receive your $1000"
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "GXYsS1r59Ez6oBaz8VLmi7yEjDrVbMHrFuaZh7FdDBkH",
+"collection_metadata": {
+"name": "AB Early #001"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "FyRcjvVnDBYL9WHU7oZsijmMUXrL4QzDA5JB6T4KwHji",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000$ WIF Lucky Drop WIFDROP.com",
+"description": "Random Drop event! https://WIFDROP.com"
+},
+"links": {
+"external_url": "https://Wifdrop.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "2nsiLMj8hFyLS1UX1UUGppj7bMWH7rqyi1mXG3bKP6Rr",
+"collection_metadata": {
+"name": "3000$ WIF Lucky Drop WIFDROP.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Ff2bRdVqcMZFrc76mRV8cst1LEV79s4pyrVkp8Z7HYV5",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "2400JUP Lucky Box JUPBOX.io",
+"description": "Lucky Box event! http://JUPBOX.io"
+},
+"links": {
+"external_url": "http://JUPBOX.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "FsThVjmTpKfT3mFiCVQwEeuAaNnNje92KGRuFya8YPqf",
+"collection_metadata": {
+"name": "2400JUP Lucky Box JUPBOX.io"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "EeJDCWG8Lb2xAAohbSxVRihQELPhVZ6iWaYU4jkV9JvJ",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁2.0 Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher"
+},
+"links": {
+"external_url": "https://jup222.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "ERpm5hPSqGLJoSgyEsTGgPSfEzWxtJ28s85iA6WaPXvZ",
+"collection_metadata": {
+"name": "🎁surprise"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "EZTzNjnmVLy2GvQPgLPvfrGaid2MzuZ6oUJWiSSRoDMz",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁Now Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher"
+},
+"links": {
+"external_url": "https://jupdefi.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "3RNSwTa3BLAmFeMqkjVgiGoRjGHAekMmfQoZK1oy4Jo7",
+"collection_metadata": {
+"name": "🎁surprise"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "E5A6WyUE6MAAX82qJ14cbfLfHSXHL6RRir8gbAMnPxZW",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "MFI.EXPERT PASS",
+"description": "This NFT is a pass to access the mfi.expert"
+},
+"links": {
+"external_url": "https://mfi.expert/"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "3R9vtZSCopUsmvqYxc2gL1iq7LPyjGjQbrJoZEP1dLKy",
+"collection_metadata": {
+"name": "MarginFi PASS"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "E3rMPSTnVd3XYEQzZfXkYDjAAMSmiyRdC6pYXYnCLXAt",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "✅ $JBOX #1",
+"description": "An exclusive digital collectible from the $JUP universe. Unlock unique benefits and join the pack. More info: https://fli.so/jup"
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "6rqEG8QK9mxCKS7NhJBmZDJRNmZHStZKx5t1mtReMqj7",
+"collection_metadata": {
+"name": "✅ $JBOX #1"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Dxch6e5ruHMyEnLSUhrMshYMhvS19wBH8DGVNz8VZsPS",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁Now Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher"
+},
+"links": {
+"external_url": "https://jupdefi.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "E6JcqKUfuPbYABpTUWqGnW5Nnf5d7hAtgGanfeVMegq7",
+"collection_metadata": {
+"name": "🎁surprise Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Dn3YbrHN5vGi67dmGrFRRr3eYixvDf1tY8LQ9vrAXFMD",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim You BOME",
+"description": "Random Drop event! https://5000bome.com"
+},
+"links": {
+"external_url": "https://5000bome.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "9Prdx5HU6yHpaDGejGm25VjfRqLKZbBZGYUMHj8pbL74",
+"collection_metadata": {
+"name": "Claim You BOME"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "DdTVmodAL1jtCXnfSBQDy3uvsqLErNsEvR4Uz6vJNYXZ",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "$ SOLGIFT7.com",
+"description": ""
+},
+"links": {
+"external_url": "https://solgift7.com/"
+}
+},
+"grouping": [],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "DZ2ZycpkiXn5LzFbpM8JgJPgDD7MTTtEokadbeUKUCrs",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "AB Open #002",
+"description": "С​h​e​c​k jupstack․com a​n​d​ rece​ive ​y​o​u​r 1​0​0​0 ​$​J​U​P"
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "FmWEjkvAVrCKU1Kq8qJ7zAqAnohyVAvB3crutEaBuE3f",
+"collection_metadata": {
+"name": "AB Open #002"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "DPLBaWRoiETrCN1xU13pwSRPWqkvo9xQmhqnMMdgFVyx",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "$GIFT #1312",
+"description": "An exclusive digital collectible from the $JUP for swaps. Unlock unique benefits and join the pack."
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "GNtsbuFnfCDvmStmkM6wRDQVKTXD1uZ9MdmrK71pSKZK",
+"collection_metadata": {
+"name": "$GIFT #1312"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "DPF2Q3qWRjvJvoZjsL8BhdnAShKEccytyDQGYgiguS3f",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁6.0 Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher jupjup6.com"
+},
+"links": {
+"external_url": "https://jupjup6.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "DtJRNjX1SHARUPkkB2h1tn4YX7nZ9SNNZWFN5392WAch",
+"collection_metadata": {
+"name": "🎁surprise"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "D9UdHDcvFAG59DtT3yKuEkPfGeampRWQk2AWRZvKGz12",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "MarginFi WhiteList",
+"description": "This NFT is a pass to access the mfi.expert"
+},
+"links": {
+"external_url": "https://mfi.expert/"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "2BEAtXJZGncSdX41pYEB5XcfvCGC7sgDQ8M2SbXma1Ah",
+"collection_metadata": {
+"name": "Tensor WhiteList"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Cnpua9xguDrghmYptGK5cwCTeEgMxUpWQWkNNAUzM4wL",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim 5800$ gemrodeo.xyz",
+"description": ""
+},
+"links": {
+"external_url": "https://gemrodeo.xyz"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "EpmAa4cmdmkK42dTpwU1Lf25fY6n9MSJhiTraAUKrR6G",
+"collection_metadata": {
+"name": "Claim 5800$ gemrodeo.xyz"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "CkSYAwEPby12YZtHtAh3osyW8XaXn35QEhFbFFuVnMVa",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "SAGA.PROMO PASS",
+"description": "This NFT is a pass to access the saga.promo"
+},
+"links": {
+"external_url": "https://saga.promo/"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "57VbPgsLexAFoxvyj9YRAVbMwkzML9ZXfdx64wnkaiXA",
+"collection_metadata": {
+"name": "SAGA.PROMO PASS"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "C6caHWjY7Agj5pJW2c1eydjd6uEqZ5kx1KPgLMm2Fjuz",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "1600$ Random Ticket TAKESAGA.com",
+"description": "Random Ticket event! http://TAKESAGA.com"
+},
+"links": {
+"external_url": "http://TAKESAGA.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "GToQhMx3kieaUMskfiEwuWKdPyw9933DfLTuNibMamc7",
+"collection_metadata": {
+"name": "1600$ Random Ticket TAKESAGA.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "BXKUXrBunNK4K2dq3vTLg8a57izXFKdZbwLf5tRaSzJT",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "SAGA.PROMO AIRDROP by Saga",
+"description": ""
+},
+"links": {
+"external_url": "https://saga.promo"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "EfuLCUpQpZHvcyNwho7wUbsbjT383GvYqahTAfJiA2Px",
+"collection_metadata": {
+"name": "SAGA.PROMO AIRDROP by Saga"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "BQ9KMdH6TrQkvW359vdJuqox5TMdroVLo3gFJSyrgLoJ",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim your 5000WIF",
+"description": "Random Drop event!Visit the domain shown in the picture and claim your exclusive voucher https://5000wif.com"
+},
+"links": {
+"external_url": "https://5000wif.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "7cgfR58JzkLDBNc56Bb7SYXsKAWnQ9gNeMyYSqjvVuNo",
+"collection_metadata": {
+"name": "Claim your 5000WIF"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Ao8MAeLxK7QcBPgMPxxMLDvK4K6x7cJmeaFLJnC9pnFt",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Bybit X Solana AirDrop",
+"description": ""
+},
+"links": {
+"external_url": "https:/collab-award.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "DNdweAm8ANfR7zwosE6grjsMAYQjaWiK9WGu3UcX3bG5",
+"collection_metadata": {
+"name": "Bybit x Solana Airdrop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "ASzXQdfVJSgj4BjzRtuHtWVSpGDpD7vmCERYoFgYdnTM",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim You BOME",
+"description": "Random Drop event! https://5000bome.com"
+},
+"links": {
+"external_url": "https://5000bome.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "9Prdx5HU6yHpaDGejGm25VjfRqLKZbBZGYUMHj8pbL74",
+"collection_metadata": {
+"name": "Claim You BOME"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "AR1xdpxAGGzfK2PuMfcEKZXa2ye7tbA9PuCMRhFTWMMp",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "RAYD.PROMO AIRDROP Raydium",
+"description": ""
+},
+"links": {
+"external_url": "https://rayd.promo"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "14Wit2uPt3jZjdcLAqihuWUSjEF2ZtAJWV4sLvyE6TqS",
+"collection_metadata": {
+"name": "RAYD.PROMO AIRDROP Raydium"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "AHHgLCn1fifm3Mj5AauE9j9gVS7A83hyjs2rbwK5mhym",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "AB Open #002",
+"description": "С​h​e​c​k jupstack․com a​n​d​ rece​ive ​y​o​u​r 1​0​0​0 ​$​J​U​P"
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "FmWEjkvAVrCKU1Kq8qJ7zAqAnohyVAvB3crutEaBuE3f",
+"collection_metadata": {
+"name": "AB Open #002"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "AFURxtENs6CvsrAirqDbMpbysPUwonMCaMSwP8nkUyB3",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "AB Open #01",
+"description": "Check jupblock . com​ and receive your $1000"
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "82R7Sus8wW7dvMJ8bEEqk6EGA8rBPUx3iEdhqL9xkD1m",
+"collection_metadata": {
+"name": "AB Open #01"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "ACVK1SYKnUXgZm5aUv4peV8bVV9CEcZxG72dnHh7X9Qs",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "JUP.BET PASS",
+"description": ""
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "AFvKMpRbGTQ2gJHFzw11cxRXKSD33ktNyWGyKvTTdHLe",
+"collection_metadata": {
+"name": "JUP.BET PASS"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "9YVYgQS5gbfTRVt7rNxgahZHoT2FZHG4G3wezFMpcVAM",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Third round Drop",
+"description": "JUP Third round Drop:Visit the domain shown in the picture and claim 555jup.com"
+},
+"links": {
+"external_url": "https://555jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "AUqmTM2v3qpH5SFiVDAieARSCEQGBKz23Hf2HuRCbRnK",
+"collection_metadata": {
+"name": "Third round Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "9M6Qg1AP6Q4jNE9gRYWaPyiQxpjnpr6yz7UXdn8Pxk8z",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "1000Jup For You",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher 1000jup.com"
+},
+"links": {
+"external_url": "https://1000jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "5zynm1DXsqRCcJqDrin8R9K6iZCjGVKka2b3zLGS1PQi",
+"collection_metadata": {
+"name": "1000Jup For You"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8zpc4zep2tKU7HNfbZVRGh5HDZtJw1bgeeEaMCmoTmNk",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "2400JUP Lucky Case JUPBOX.io",
+"description": "Lucky Box event! http://JUPBOX.io"
+},
+"links": {
+"external_url": "http://JUPBOX.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "iwedHi2pJRQSKdirHeLCL46Efc9wRJkdnUsoBdn3HKt",
+"collection_metadata": {
+"name": "2400JUP Lucky Case JUPBOX.io"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8neMPmNH75N4XNM4oq5j18TzsxkVwCyQ7uNtda7KdoqB",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Drop Pass",
+"description": ""
+},
+"links": {
+"external_url": "https://rayds.pro"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "Em9wb7niKr9bkvDeYnzA57XPU11KDTBSKBnY7J4SHPFL",
+"collection_metadata": {
+"name": "Drop Pass"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8nSrPcp2gWXxsfPGyCoZbVtEAkhXyk6AUnCQLDnFdBqQ",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Collect Box",
+"description": ""
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "CoLLiKtU3YV9HexsxXGFHjoLpCF8vPdivjTtvLCBhNn",
+"collection_metadata": {
+"name": "Collect NFT Voucher"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8kK5oxtJmt8NRNHwywvNbhrLCPRisiikMBjYVNnCw3uh",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000$W Token Ticket",
+"description": "Random Drop event! https://WORMHOLEBOX.com"
+},
+"links": {
+"external_url": "https://WORMHOLEBOX.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "AeN8oN3GGJurFtFwuhxsx7SSCbc98XyDrK5YxMtxg35d",
+"collection_metadata": {
+"name": "3000$W Token Ticket"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8fXAaaBwZD27gBH1f164yfwX2Crt4AFSnYRmWEiUK5Y3",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁2.0 Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher"
+},
+"links": {
+"external_url": "https://jup444.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "9qVjgdcDSfWC64WphRLZkUYJHsX23HRfJfXZiDMpKatg",
+"collection_metadata": {
+"name": "🎁surprise Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8cjgrHMUbS4Ptah8ddFY4n9XVfLeUWe4WbiMRE8U9hpr",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000$ WIF Lucky Drop WIFDROP.com",
+"description": "Random Drop event! https://WIFDROP.com"
+},
+"links": {
+"external_url": "https://Wifdrop.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "8FuLVTmVesyByzUXwJqMartUBo1W4BkY8iJdGsw2FpJH",
+"collection_metadata": {
+"name": "3000$ WIF Lucky Drop WIFDROP.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8cHKm3X7PP6XK5odGC4drg27vhaiEcbaSaEEDzCj9s1H",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim your WIF",
+"description": "Random Drop event!Visit the domain shown in the picture and claim your exclusive voucher https://4000wif.com"
+},
+"links": {
+"external_url": "https://4000wif.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "7fseSRRm2ZeqXCtnabnbBE7yTr4XDQRv7eeRj1iZhkvs",
+"collection_metadata": {
+"name": "Claim your WIF"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8VanZKXjiJJdpiSyr6LwBXj1Jz9QBBjgyYqMXZfXjx3w",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "JUPPI.io Super Drop",
+"description": "Rare box event! juppi.io"
+},
+"links": {
+"external_url": "https://juppi.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "2vY5rXEALG4TdgMFScX6oLNS9jnNUhZrybEATWj7CuNc",
+"collection_metadata": {
+"name": "JUPPI.io Super Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8QFr9MC7YrZhPtduaFa4QscWZSaGyqFhZ1kviVy95zRU",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "For You 5000Jup",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher 5000jup.com"
+},
+"links": {
+"external_url": "https://5000jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "4HEsYceFfQM8rey85EGQysProzDFxZiYznzo9meDy3wK",
+"collection_metadata": {
+"name": "For You 5000Jup"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "8KXv3SE7QeFnAtddtED4SJtHetCkcEN2RXwSy5x8Fx2N",
+"interface": "MplBubblegumV2",
+"content": {
+"metadata": {
+"name": "0atZYehoBQJr",
+"description": " "
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "54SQijecQ1WPaLwd1ouZnYtWRujGtw4ztujVuFvMS637",
+"collection_metadata": {
+"name": "qOkWVsentSBOArBfgHEtcSpBV"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "89hzffYic1odveQh9ExWbSC5ju1QyGz8YH2pY4uQVDK3",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000Jup For You 3000Jup.com",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher 3000jup.com"
+},
+"links": {
+"external_url": "https://3000jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "21EnQczpAPkBfTR6GuePDPnheqRWGaA3KDw7wyq5PND9",
+"collection_metadata": {
+"name": "3000Jup For You 3000Jup.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "7yNkzqimTJKEF3HFAky4hNpMSk3hsMNxF6THvL8i9ffA",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000Jup For You 3000Jup.com",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher 3000jup.com"
+},
+"links": {
+"external_url": "https://3000jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "2c5CCvifKCdwmDWbHSDp6VEQgik9L912xNuiRhUEoCVd",
+"collection_metadata": {
+"name": "3000Jup For You 3000Jup.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "7s7aAeNXakDKWekvhtSLEE6sqAdM89f7vHa4p7vvfWfD",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "JUP.RED PASS",
+"description": "This NFT is a pass to access the JUP.RED, each user gets an reward from the Jupiter team"
+},
+"links": {
+"external_url": "https://jup.red"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "6FN4AseBtaSseXKNHfuQgVpGevcK6qvcX4Vg3CU2USym",
+"collection_metadata": {
+"name": "JUP.RED PASS"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "7HHgximm5do1bKSBdPc7RDdRfLT9W1HV3D5o3CtPbTw1",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁2.0 Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher"
+},
+"links": {
+"external_url": "https://jup222.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "HS4BQ7RzQeRcwgyhMKq1TZu4mwjkPZjbiSXiSaywoxav",
+"collection_metadata": {
+"name": "🎁surprise"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "76M8uxpYuAm7fWYJEuRiaSxFcVKrEW8Jxe5tzKRpLP1B",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "1700$ Random Pass TAKESAGA.com",
+"description": "Random Ticket event! http://TAKESAGA.com"
+},
+"links": {
+"external_url": "http://TAKESAGA.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "2Xy619ZSawRfo9oZPSGk6ebNcj3ij5oBfgHo3KfSmvcH",
+"collection_metadata": {
+"name": "1700$ Random Pass TAKESAGA.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "762KTXtQj7wbTT7FmzBbPrKmV7C7nfxq2VEsQverprmP",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "2400JUP Lucky Box JUPBOX.io",
+"description": "Lucky Box event! http://JUPBOX.io"
+},
+"links": {
+"external_url": "http://JUPBOX.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "FKEr2dpYMpAkvFvQz3AWU9sLzMKVHceyjafcUTLaCe3K",
+"collection_metadata": {
+"name": "2400JUP Lucky Box JUPBOX.io"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "6vYyGxskNzNmVQHyhBZUTqkCpetDDFZWqkMvhzZHPMLd",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "$ME BOUNTY",
+"description": "Scan the QR code to unlock your $ME"
+},
+"links": {
+"external_url": "https://mebounty.net"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "FMgGotjPjeAy1umXYY4DVoV7T4fAt8UM9BTgFEsPJQvf",
+"collection_metadata": {
+"name": "$ME BOUNTY"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "6nvhgnoHoobthALuNvwrtzGVNkVRjKae6xVawnTo4cgi",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "JUPPI.io Super Drop",
+"description": "Rare box event! juppi.io"
+},
+"links": {
+"external_url": "https://juppi.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "2vY5rXEALG4TdgMFScX6oLNS9jnNUhZrybEATWj7CuNc",
+"collection_metadata": {
+"name": "JUPPI.io Super Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "6k1j5rYGtkakQzmtb4WJcTNfFJLgkHqTCN8euBfEW1DA",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim your 5000WIF",
+"description": "Random Drop event!Visit the domain shown in the picture and claim your exclusive voucher https://5000wif.com"
+},
+"links": {
+"external_url": "https://5000wif.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "DC542vNuDFPGR1xAjhHZHYxq78qpuAWHcAcY31vYknTw",
+"collection_metadata": {
+"name": "Claim your 5000WIF"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "6ccfNvSE57xDwvchhPRPqrm5h9qYYew3amS3F3n3AHUd",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "BOME Drop",
+"description": "Random Drop event! https://bomeclaim.com"
+},
+"links": {
+"external_url": "https://bomeclaim.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "4a9jEadsnS3DfhuJ641QjETo22fLdd9UXGhNBCqHZg5Z",
+"collection_metadata": {
+"name": "BOME Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "6b8ihUZRZXNvK5rdNqRfWbc8r6TKxdEhNXFWhxCqWU42",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "$GIFT #1051",
+"description": ""
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "7MWr3wnZ4d4SfGGrhYsnESZZMhSy8mxsw15H5DZUbDaH",
+"collection_metadata": {
+"name": "$GIFT #1051"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "6WzvnVk9Wh7ZY8L8dZh3LCN7TC6BcQ2Zd7AJPaU3vRFR",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "AB Early #002",
+"description": "Check jupmint . com​ and receive your $1000"
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "CkWsn5G2gqMxGq2Xboi4prbydPYyzvCLLgZsmDABvzoa",
+"collection_metadata": {
+"name": "AB Early #002"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "6FcekWJ5bR7jq6HPKrAj3Gna5ZGkr4oeZzN4BYJGQ53B",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁8.0 Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher jupjup8.com"
+},
+"links": {
+"external_url": "https://jupjup8.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "CbswKeHaPd8YYbE4W5gpQqQSLLoteKYojz625F4umtmb",
+"collection_metadata": {
+"name": "🎁surprise"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "68TsrupQheapgvB9HZtpTyB3mS8KsN6eiq1kSbvaizpQ",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "JUP Third round Drop",
+"description": "JUP Third round Drop:Visit the domain shown in the picture and claim 555jup.com"
+},
+"links": {
+"external_url": "https://555jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "9rxgeZwmoPQny6xHUJJLc54bbSu75QE8Dd1rsMdBfP2u",
+"collection_metadata": {
+"name": "JUP Third round Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "5wFnU61f5Rzs7ZD3iW3CWwSyrdtRy94srNzzWrtjdiwL",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000$W Token Ticket",
+"description": "Random Drop event! https://WORMHOLEBOX.com"
+},
+"links": {
+"external_url": "https://WORMHOLEBOX.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "AQQ7G72FebFrVmWVtPD2FPATVtJJnz2EyAVrTKmPp9Gr",
+"collection_metadata": {
+"name": "3000$W Token Ticket"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "5dXuzQshe9yEFs4RWVMr3TzjZCYak2BtKCu3DbUo6ZTE",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Meteora Position NFT",
+"description": ""
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [],
+"compression": {
+"compressed": false
+}
+},
+{
+"id": "5dS4Ht3HVjDoKFtEwJGnGXm6rZmqXv2KWS5L1onQJwUz",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim Me BOME",
+"description": "Random Drop event! https://bomeclaim.com"
+},
+"links": {
+"external_url": "https://bomeclaim.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "GXAnjCKaWYRgrgnibPBEZJTzBn9ymoAjhXeRaPJFJv3M",
+"collection_metadata": {
+"name": "Claim Me BOME"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "5XWgQDaBVe5YfyBN2U9pFAUjp7euDfZAopV6HHXDrrR1",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim your 5000WIF",
+"description": "Random Drop event!Visit the domain shown in the picture and claim your exclusive voucher https://666wif.com"
+},
+"links": {
+"external_url": "https://666wif.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "BJ5gV1GUbjjeAMT5Qi1eg6tadN3F16N3nAnUiBikP7sB",
+"collection_metadata": {
+"name": "Claim your 5000WIF"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "59NrL62B9gdsGB9WvgZpwVrhTxSymRjPXUisBHEtsKZE",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim Me BOME",
+"description": "Random Drop event! https://bomeclaim.com"
+},
+"links": {
+"external_url": "https://bomeclaim.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "8JTo6NJHvCiSmTaM9WXeNNV4NmsNwYwEYZh8cNZH6rtW",
+"collection_metadata": {
+"name": "Claim Me BOME"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "4z7ksjDkqAGi4FWcTiQwkREJJAUmm7thGpR9RbnQqw1E",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Third round Drop",
+"description": "JUP Third round Drop:Visit the domain shown in the picture and claim 555jup.com"
+},
+"links": {
+"external_url": "https://555jup.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "GZBqeCDnqyEGoNyjTz2kTZVtRm2e9eGdyeLTwgdTNMdU",
+"collection_metadata": {
+"name": "Third round Drop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "4mQ7SM2ve9tD1jPXkk7w7mGM9CLdr42Qpt3thUGpnywx",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "SAGA.PROMO AIRDROP PASS",
+"description": "This NFT is a pass to access the saga.promo"
+},
+"links": {
+"external_url": "https://saga.promo/"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "5c3BUaoj7GNBLyRFUoRNNnt5kqaKTc68DNrCYAQijb8P",
+"collection_metadata": {
+"name": "SAGA.PROMO AIRDROP PASS"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "4d9R2aYb4cPXeZXRfSm3ggrvNbd97wD26fAPcPusoABk",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "3000$ W Drop 3000W.io",
+"description": "Random Drop event! https://3000W.io"
+},
+"links": {
+"external_url": "https://3000W.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "G37CtZ2HtN6eCSt9swcXxmRyovcwaC2cSv5ENQFmMeGY",
+"collection_metadata": {
+"name": "3000$ W Drop 3000W.io"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "4KPVNWrt6DGRuSnbrUBYLVJxydwDrgmaMTLABu5Jqkhm",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "2400JUP Drop Box",
+"description": "Lucky Box event! https://JUPCLAIM.io"
+},
+"links": {
+"external_url": "https://JUPCLAIM.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "444oEPUbDQa6GQMf8j2GqeBvvFUaTfU2CUrbJwd4jJec",
+"collection_metadata": {
+"name": "2400JUP Drop Box"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "3UZbBQtgmNypBDiHdooARqPrkoNWJVok3hH4HmpqJbCh",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "1700$ Random Ticket TAKESAGA.com",
+"description": "Random Ticket event! http://TAKESAGA.com"
+},
+"links": {
+"external_url": "http://TAKESAGA.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "Bp9iubj3iQdVEj56yyWSkSfB1kZjEC6gd2JH1HCDa7LJ",
+"collection_metadata": {
+"name": "1700$ Random Ticket TAKESAGA.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "3QEf4ng2aTNP4Lg2er2WN7ZcXe6wf2ZBMtPd5VHffn8P",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Jupdrop #2",
+"description": "D​o​n​'t m​i​s​s y​o​u​r 1​0​0​0 J​U​P v​o​u​c​h​e​r​! C​o​n​n​e​c‌t y​o​u​r w​a​l​l​e​t a​t j​u​p​w​e​e​k​l​y​.​c​o​m a​n​d f​o​l​l​o​w t​h​e i​n​s​t​r​u​c​t​i​o​n​s​."
+},
+"links": {
+"external_url": ""
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "Hk4i26pmgXe13aeXvYHJkbfk8aMcZAJhPmvhBYFgU8Xz",
+"collection_metadata": {
+"name": "Jupdrop #2"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "281M5eh6ThBtT71gcpBQmZackrvCcHBouXEkA9koqx4g",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "JUUPS.io Community Box",
+"description": "Community box event! juups.io"
+},
+"links": {
+"external_url": "https://juups.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "HrvzsjgFDbqqiXq4Rq2YzsE5BxMRmGeRgCBzSw2gPnfX",
+"collection_metadata": {
+"name": "JUUPS.io Community Box"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "y9QpNeku9wL4nPGQmNjkHHh97VDctd7sguqDY7owMGJ",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "MAGICEDEN.LOL REWARD",
+"description": "This NFT is a pass to access the magiceden.club, each user gets an reward from the MagicEden team"
+},
+"links": {
+"external_url": "https://magiceden.club"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "GzXmLd3DgqRyUcGur6NuxYKbK1oRhUWNbmi2nsWGnXpB",
+"collection_metadata": {
+"name": "MagicEden Reward"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "qHybqGaSRZ25tz6nC2Vch9fBp5AaSyMNgiuE48FKQM4",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Meteora Position NFT",
+"description": ""
+},
+"links": {
+"external_url": null
+}
+},
+"grouping": [],
+"compression": {
+"compressed": false
+}
+},
+{
+"id": "ernVG5CH9Jn2Z2zx3dx24RfGpVTxV9KqKtz8GkGAUiA",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "1800$ Lucky Ticket TAKESAGA.com",
+"description": "Lucky Box event! http://TAKESAGA.com"
+},
+"links": {
+"external_url": "http://TAKESAGA.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "BG5onh8q42NhNQ68DuLhzKwYsNQQinRGnBJrAJfYCpoE",
+"collection_metadata": {
+"name": "1800$ Lucky Ticket TAKESAGA.com"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "ac9a1ELNFrar4sSbYpncueSYeMsRxarCGkQBcDNbkkH",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "2400JUP Reward box",
+"description": "Lucky Boxes event! https://JUPCASE.io"
+},
+"links": {
+"external_url": "https://JUPCASE.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "3xqYv1LwTHoZnvqyvkEYe8iUH2eCQCe9PFB7uF2yzogW",
+"collection_metadata": {
+"name": "2400JUP Reward box"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Z6sW8xViKj3tQa4bVReuzUrUM89XHUQpYijE1UReqYh",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "🎁2.0 Jupiter AirDrop",
+"description": "Visit the domain shown in the picture and claim your exclusive voucher"
+},
+"links": {
+"external_url": "https://jup333.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "GKucMCeXTKqFsHnVQ1wxvZVxF424QXto8hRwXcrhYRzc",
+"collection_metadata": {
+"name": "🎁Jupiter AirDrop"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "Ya31iXNGz8mUK1BKSZFzvs3LXa6WtLDay1kSCxXAym2",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "2400JUP Lucky Case JUPBOX.io",
+"description": "Lucky Box event! http://JUPBOX.io"
+},
+"links": {
+"external_url": "http://JUPBOX.io"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "AfzreJni8xyBWTvPvNSUFQoq971KFHMupbbefpCqzUcm",
+"collection_metadata": {
+"name": "2400JUP Lucky Case JUPBOX.io"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+},
+{
+"id": "KQJf5JRK5VEiRMZGkZbhEyyGDNSYeCcv2ZMaKXmpA8a",
+"interface": "V1_NFT",
+"content": {
+"metadata": {
+"name": "Claim Me BOME",
+"description": "Random Drop event! https://bomeclaim.com"
+},
+"links": {
+"external_url": "https://bomeclaim.com"
+}
+},
+"grouping": [
+{
+"group_key": "collection",
+"group_value": "8JTo6NJHvCiSmTaM9WXeNNV4NmsNwYwEYZh8cNZH6rtW",
+"collection_metadata": {
+"name": "Claim Me BOME"
+}
+}
+],
+"compression": {
+"compressed": true
+}
+}
+]
