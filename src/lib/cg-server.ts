@@ -26,6 +26,11 @@ const ROUTES: { re: RegExp; ttl: number }[] = [
   { re: /^onchain\/search\/pools$/, ttl: 300 },
   { re: new RegExp(`^onchain/wallets/${ADDR}/(balances|pnl)$`), ttl: 60 },
   { re: /^rwas(\/[a-z0-9_-]+)*$/, ttl: 300 },
+  { re: /^onchain\/networks\/solana\/trending_pools$/, ttl: 60 },
+  { re: /^global$/, ttl: 300 },
+  { re: /^nfts\/list$/, ttl: 86400 },
+  { re: /^nfts\/markets$/, ttl: 300 },
+  { re: /^nfts\/(?!list$|markets$)[a-z0-9-]+$/, ttl: 300 },
 ];
 
 export function routeTtl(path: string): number | null {

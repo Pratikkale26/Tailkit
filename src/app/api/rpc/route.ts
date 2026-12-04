@@ -2,6 +2,7 @@
 // Only the methods the tools need are allowed.
 const ALLOWED = new Set([
   "getAccountInfo",
+  "getAssetsByOwner",
   "getBalance",
   "getBlockHeight",
   "getFeeForMessage",
