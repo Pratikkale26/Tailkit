@@ -66,7 +66,7 @@ npm run dev
 | --- | --- |
 | `COINGECKO_API_KEY` | Coingecko Pro key. Server-side only: the browser calls `/api/cg/*`, which allowlists paths, caches and rate-limits. |
 | `SOLANA_RPC_URL` | Mainnet RPC (Helius or similar). Server-side only: the browser calls `/api/rpc`, which allowlists methods. |
-| `NEXT_PUBLIC_SITE_URL` | Public URL for canonical links, sitemap and social cards. On Vercel it falls back to the production domain. |
+| `NEXT_PUBLIC_SITE_URL` | Public URL for canonical links, sitemap and social cards. Production builds default to `https://tailkit.site`. |
 
 ```bash
 npm run typecheck   # next typegen + tsc

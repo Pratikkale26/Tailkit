@@ -1,6 +1,7 @@
 import { ImageResponse } from "next/og";
 import { C, OgLogo, ogOptions } from "@/components/og/card";
 import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
+import { SITE_URL } from "@/lib/site";
 
 // A share image for Solana Wrapped. It only draws the numbers in its query string (worked out in
 // the browser), so it never calls Coingecko or the chain. Every value is clamped and trimmed.
@@ -15,6 +16,8 @@ export async function GET(req: Request) {
   const wait = rateLimit(`card:${clientIp(req)}`, 60);
   if (wait) return tooMany(wait);
   const url = new URL(req.url);
+  // The site's own domain for "get yours at", never a localhost address on a shared image.
+  const site = [new URL(SITE_URL).host, url.host].find((h) => !/^(localhost|127\.|0\.0\.0\.0)/.test(h));
   const q = url.searchParams;
   const year = Math.min(2100, Math.max(2020, int(q.get("y")) || new Date().getUTCFullYear()));
   const title = text(q.get("t"), 28) || "My Solana year";
@@ -98,7 +101,7 @@ export async function GET(req: Request) {
           </div>
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `3px solid ${C.ink}`, paddingTop: 14, fontSize: 17, fontWeight: 600, color: C.ink, whiteSpace: "nowrap" }}>
             {/* Addresses are case-sensitive, so the wallet is never uppercased. */}
-            <span>{wallet || `Get yours at ${url.host}`}</span>
+            <span>{wallet || (site ? `Get yours at ${site}` : "Made with Tailkit")}</span>
             <span>Data: Coingecko API</span>
           </div>
         </div>
