@@ -12,10 +12,14 @@ Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, poo
 | --- | --- | --- |
 | **Wallet Cleanup** | Which token accounts can I close, burn or sell, and how much SOL comes back? | On-chain token accounts, Coingecko on-chain prices, live Jupiter quotes |
 | **Wallet X-Ray** | What does this wallet hold, what could I actually cash out, which tokens died, and what are my losses? Exports a loss report as PDF and CSV. | Coingecko wallet balances and P&L, live Jupiter quotes |
+| **NFT Check** | What are my NFTs worth at today's floor, and which ones are phishing airdrops? Liquidity-position NFTs are kept apart so they're never mistaken for spam. | Coingecko NFT collections and floor prices; Helius DAS `getAssetsByOwner` |
 | **Token Safety Check** | Is this token safe to touch? Mint and freeze authority (read on-chain), holder concentration, real liquidity, pool age, buy/sell pressure and a live sell test. | Coingecko token info, holders, pools; Solana RPC; Jupiter |
 | **Can I Sell?** | What would a sale of any size really return, and how big a sale can the market take? | Jupiter quotes ladder, Coingecko price |
+| **Who's Buying?** | Who bought and sold a token in the last 24 hours, by trade size, and are whales or top holders accumulating or distributing? | Coingecko token trades, top holders |
+| **Solana Pulse** | What's trending on Solana right now, with a safety check on every hot pool, plus today's biggest movers | Coingecko trending pools, global market, coins markets; authorities checked on-chain |
 | **Currency Converter** | Any Solana token to 50+ currencies, both directions | Coingecko on-chain price, exchange rates |
-| **If I Had Bought…** | What an investment on any date would be worth today, with best and worst points and a comparison with SOL, BTC and cash | Coingecko market charts or pool OHLCV |
+| **If I Had Bought…** | What an investment on any date would be worth today, with best and worst points and a comparison with SOL, BTC and cash. A DCA mode buys weekly or monthly and compares it with putting it all in on day one. | Coingecko market charts or pool OHLCV |
+| **Staking Yield** | Which liquid staking token actually pays the most? Yields are measured from each stake pool's own account on-chain, not from market prices, with what it earns on your SOL and any market premium or discount | SPL stake pool accounts on-chain; Coingecko LST prices |
 | **Impermanent Loss** | What did providing liquidity in a real pool cost me versus holding, after the pool's actual fees? | Coingecko pool OHLCV; fee tier decoded from the pool account on-chain |
 | **New Pools Radar** | New Solana pools, with the obvious risks filtered out | Coingecko megafilter; mint and freeze authority checked on-chain |
 | **Tokenized Stocks** | Tokenized stocks on Solana against their real-world price: premium, discount and liquidity | Coingecko RWA endpoints |
@@ -81,11 +85,16 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
   - `pool-fee.ts`: reads fee tiers from Orca, Raydium and Meteora pool accounts on-chain; PumpSwap uses its standard fee
   - `solana-pay.ts`: payment URLs and verification
   - `onchain.ts`: Coingecko on-chain data and the overstated-pool filter
+  - `stake-pool.ts`: decodes SPL stake pool accounts and measures each pool's yield
+  - `nft.ts`: phishing-airdrop detection and collection matching
+  - `flow.ts`: buy/sell flow from token trades
+  - `pulse.ts`: trending pools and movers
+  - `dca.ts`: dollar-cost averaging schedules
 - `src/tools/<slug>/`: one folder per tool, loaded on demand.
 
 ## Verification
 
-Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 65 unit tests and CI on every push.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 89 unit tests and CI on every push.
 
 ## Known limits
 
