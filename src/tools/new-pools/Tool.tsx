@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { PublicKey } from "@solana/web3.js";
 import { useConnection } from "@solana/wallet-adapter-react";
 import { RotateCw } from "lucide-react";
 import { TokenAvatar } from "@/components/TokenPicker";
@@ -10,6 +9,7 @@ import { Badge, Button, EmptyState, ErrorState, LoadingRows, Panel, Select, Shar
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { ago, cg, num, pct, short, usd } from "@/lib/cg";
 import { isSuspiciousPool } from "@/lib/onchain";
+import { getAuthorities } from "@/lib/authority";
 
 type Row = {
   pool: string;
@@ -24,8 +24,6 @@ type Row = {
   sells1h: number;
   token: { address: string; symbol: string; name: string; image?: string };
 };
-
-type Auth = { mint: boolean; freeze: boolean };
 
 const AGE = { "1": "1 hour", "6": "6 hours", "24": "24 hours", "72": "3 days" } as const;
 const LIQ = { "1000": "$1k", "10000": "$10k", "50000": "$50k", "100000": "$100k" } as const;
@@ -105,17 +103,7 @@ export default function NewPools() {
   const { data, error, loading, retry } = useFetch(key, async () => {
     const all = await Promise.all(Array.from({ length: pages }, (_, i) => loadPage({ ...params, page: i + 1 })));
     const rows = all.flat().filter((r, i, arr) => arr.findIndex((x) => x.pool === r.pool) === i);
-    // Mint & freeze authority straight from the chain, 100 mints per call.
-    const auth = new Map<string, Auth>();
-    const mints = [...new Set(rows.map((r) => r.token.address).filter(Boolean))];
-    for (let i = 0; i < mints.length; i += 100) {
-      const chunk = mints.slice(i, i + 100);
-      const infos = await connection.getMultipleParsedAccounts(chunk.map((m) => new PublicKey(m))).catch(() => null);
-      infos?.value.forEach((acc, j) => {
-        const info = acc && "parsed" in acc.data ? (acc.data.parsed?.info as { mintAuthority?: string | null; freezeAuthority?: string | null }) : null;
-        if (info) auth.set(chunk[j], { mint: !info.mintAuthority, freeze: !info.freezeAuthority });
-      });
-    }
+    const auth = await getAuthorities(connection, rows.map((r) => r.token.address));
     return { rows, auth, at: Date.now(), fullPage: all.at(-1)?.length === 20 };
   });
 
@@ -264,7 +252,7 @@ export default function NewPools() {
 function Pick<T extends Record<string, string>>({ label, value, onChange, options }: { label: string; value: string; onChange: (v: string) => void; options: T }) {
   return (
     <label className="flex flex-col gap-1.5">
-      <span className="text-[13px] font-medium text-ink-2">{label}</span>
+      <span className="eyebrow text-ink-2">{label}</span>
       <Select value={value} onChange={(e) => onChange(e.target.value)}>
         {Object.entries(options).map(([k, l]) => (
           <option key={k} value={k}>
