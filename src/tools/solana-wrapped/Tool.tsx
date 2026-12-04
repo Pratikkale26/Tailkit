@@ -184,13 +184,15 @@ function ShareCard({ w, wallet }: { w: Wrapped; wallet: string }) {
   const q = new URLSearchParams({
     y: String(w.year),
     t: w.persona.title,
-    l: w.persona.line,
+    l: w.persona.brag,
     tx: String(w.transfers),
     d: String(w.activeDays),
     s: String(w.longestStreak),
     tk: String(w.tokensTouched),
     m: w.busiestMonth != null ? String(w.busiestMonth) : "",
     top,
+    mo: w.months.join(","),
+    sc: String(w.dust + w.lookalikes),
     ...(showWallet ? { w: short(wallet) } : {}),
   });
   const img = `/api/wrapped-card?${q}`;

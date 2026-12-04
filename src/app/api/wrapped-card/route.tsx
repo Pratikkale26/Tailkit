@@ -8,51 +8,97 @@ import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
 const text = (v: string | null, max: number) => (v ?? "").replace(/[^\p{L}\p{N}\p{P}\p{Zs}$+%·]/gu, "").slice(0, max);
 const int = (v: string | null) => Math.max(0, Math.min(1e9, Math.floor(Number(v) || 0)));
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const DANGER = "#c2261d";
+const fmt = (n: number) => (n >= 10_000 ? `${(n / 1000).toFixed(n >= 100_000 ? 0 : 1)}k` : n.toLocaleString("en-US"));
 
 export async function GET(req: Request) {
   const wait = rateLimit(`card:${clientIp(req)}`, 60);
   if (wait) return tooMany(wait);
-  const q = new URL(req.url).searchParams;
+  const url = new URL(req.url);
+  const q = url.searchParams;
   const year = Math.min(2100, Math.max(2020, int(q.get("y")) || new Date().getUTCFullYear()));
   const title = text(q.get("t"), 28) || "My Solana year";
   const line = text(q.get("l"), 90);
   const wallet = text(q.get("w"), 13);
-  const month = q.get("m") != null && q.get("m") !== "" ? MONTHS[int(q.get("m")) % 12] : "—";
-  const stats: [string, string][] = [
-    ["Transfers", int(q.get("tx")).toLocaleString("en-US")],
-    ["Active days", int(q.get("d")).toLocaleString("en-US")],
-    ["Longest streak", `${int(q.get("s"))} ${int(q.get("s")) === 1 ? "day" : "days"}`],
-    ["Tokens touched", int(q.get("tk")).toLocaleString("en-US")],
-    ["Busiest month", month],
-    ["Top token", text(q.get("top"), 10) || "—"],
+  const busiest = q.get("m") != null && q.get("m") !== "" ? int(q.get("m")) % 12 : null;
+  const streak = int(q.get("s"));
+  const top = text(q.get("top"), 10);
+  const months = (q.get("mo") ?? "").split(",").slice(0, 12).map(int);
+  while (months.length < 12) months.push(0);
+  const peak = Math.max(1, ...months);
+  const stats: { k: string; v: string; tone?: string }[] = [
+    { k: "Transfers", v: fmt(int(q.get("tx"))) },
+    { k: "Active days", v: fmt(int(q.get("d"))) },
+    { k: "Tokens touched", v: fmt(int(q.get("tk"))) },
+    { k: "Scams dodged", v: fmt(int(q.get("sc"))), tone: int(q.get("sc")) ? DANGER : undefined },
   ];
+  const chips = [top && `Top token · ${top}`, busiest != null && `Busiest · ${MONTHS[busiest]}`, streak > 1 && `Streak · ${streak} days`].filter(Boolean) as string[];
 
   return new ImageResponse(
-    <div style={{ width: "100%", height: "100%", display: "flex", background: C.paper, padding: 40, fontFamily: "Geist" }}>
+    <div style={{ width: "100%", height: "100%", display: "flex", background: C.paper, padding: 36, fontFamily: "Geist" }}>
       <div style={{ flex: 1, display: "flex", background: C.white, border: `4px solid ${C.ink}`, borderRadius: 28, boxShadow: `12px 12px 0 0 ${C.ink}`, overflow: "hidden" }}>
-        <div style={{ width: 560, display: "flex", flexDirection: "column", justifyContent: "space-between", background: C.brand, borderRight: `4px solid ${C.ink}`, padding: "40px 44px" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 14 }}>
-            <OgLogo size={48} />
-            <span style={{ fontSize: 32, fontWeight: 600, color: C.ink, letterSpacing: -1, textTransform: "uppercase" }}>Tailkit</span>
+        {/* Left: who you were this year */}
+        <div style={{ width: 560, display: "flex", flexDirection: "column", justifyContent: "space-between", background: C.brand, borderRight: `4px solid ${C.ink}`, padding: "34px 40px 30px" }}>
+          <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+            <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+              <OgLogo size={44} inverted />
+              <span style={{ fontSize: 30, fontWeight: 600, color: C.ink, letterSpacing: -1, textTransform: "uppercase" }}>Tailkit</span>
+            </div>
+            <span style={{ fontSize: 18, fontWeight: 600, color: C.brand, background: C.ink, borderRadius: 8, padding: "6px 12px", letterSpacing: 2, textTransform: "uppercase" }}>
+              Wrapped {year}
+            </span>
           </div>
-          <div style={{ display: "flex", flexDirection: "column", gap: 16 }}>
-            <span style={{ fontSize: 24, fontWeight: 600, color: C.ink, letterSpacing: 3, textTransform: "uppercase" }}>My Solana {year}</span>
-            <span style={{ fontSize: 66, fontWeight: 600, color: C.ink, letterSpacing: -2.5, lineHeight: 1, textTransform: "uppercase" }}>{title}</span>
-            <span style={{ fontSize: 26, color: C.ink, lineHeight: 1.3 }}>{line}</span>
+          <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+            <span style={{ fontSize: 22, fontWeight: 600, color: C.ink, letterSpacing: 3, textTransform: "uppercase" }}>My Solana year</span>
+            <span style={{ fontSize: title.length > 14 ? 54 : 70, fontWeight: 600, color: C.ink, letterSpacing: -2.5, lineHeight: 0.95, textTransform: "uppercase" }}>{title}</span>
+            <span style={{ fontSize: 25, color: C.ink, lineHeight: 1.3 }}>{line}</span>
           </div>
-          <span style={{ fontSize: 20, fontWeight: 600, color: C.ink, letterSpacing: 1 }}>{wallet}</span>
+          {/* Transfers per month: the busiest month is drawn in white */}
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <div style={{ display: "flex", alignItems: "flex-end", gap: 6, height: 70 }}>
+              {months.map((n, i) => (
+                <div
+                  key={i}
+                  style={{
+                    flex: 1,
+                    height: Math.max(4, Math.round((n / peak) * 70)),
+                    background: i === busiest ? C.white : C.ink,
+                    border: `2px solid ${C.ink}`,
+                    borderRadius: 4,
+                    opacity: n ? 1 : 0.25,
+                  }}
+                />
+              ))}
+            </div>
+            <div style={{ display: "flex", gap: 6 }}>
+              {MONTHS.map((m, i) => (
+                <span key={m} style={{ flex: 1, textAlign: "center", fontSize: 13, fontWeight: 600, color: C.ink, opacity: i === busiest ? 1 : 0.6 }}>
+                  {m[0]}
+                </span>
+              ))}
+            </div>
+          </div>
         </div>
-        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "36px 40px" }}>
-          <div style={{ display: "flex", flexWrap: "wrap", rowGap: 26 }}>
-            {stats.map(([k, v]) => (
-              <div key={k} style={{ width: "50%", display: "flex", flexDirection: "column", gap: 4 }}>
-                <span style={{ fontSize: 17, fontWeight: 600, color: C.ink2, letterSpacing: 2, textTransform: "uppercase" }}>{k}</span>
-                <span style={{ fontSize: 44, fontWeight: 600, color: C.ink, letterSpacing: -1.5 }}>{v}</span>
+        {/* Right: the numbers */}
+        <div style={{ flex: 1, display: "flex", flexDirection: "column", justifyContent: "space-between", padding: "34px 38px 28px" }}>
+          <div style={{ display: "flex", flexWrap: "wrap", rowGap: 22 }}>
+            {stats.map((s) => (
+              <div key={s.k} style={{ width: "50%", display: "flex", flexDirection: "column", gap: 2 }}>
+                <span style={{ fontSize: 16, fontWeight: 600, color: C.ink2, letterSpacing: 2, textTransform: "uppercase" }}>{s.k}</span>
+                <span style={{ fontSize: 60, fontWeight: 600, color: s.tone ?? C.ink, letterSpacing: -2.5, lineHeight: 1.05 }}>{s.v}</span>
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", borderTop: `3px solid ${C.ink}`, paddingTop: 16, fontSize: 18, fontWeight: 600, color: C.ink, textTransform: "uppercase", letterSpacing: 1 }}>
-            <span>Solana Wrapped</span>
+          <div style={{ display: "flex", flexWrap: "wrap", gap: 10 }}>
+            {chips.map((c) => (
+              <span key={c} style={{ fontSize: 19, fontWeight: 600, color: C.ink, border: `3px solid ${C.ink}`, borderRadius: 10, padding: "6px 12px", background: C.paper }}>
+                {c}
+              </span>
+            ))}
+          </div>
+          <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", borderTop: `3px solid ${C.ink}`, paddingTop: 14, fontSize: 17, fontWeight: 600, color: C.ink, whiteSpace: "nowrap" }}>
+            {/* Addresses are case-sensitive, so the wallet is never uppercased. */}
+            <span>{wallet || `Get yours at ${url.host}`}</span>
             <span>Data: Coingecko API</span>
           </div>
         </div>
@@ -61,3 +107,4 @@ export async function GET(req: Request) {
     { ...(await ogOptions()), headers: { "cache-control": "public, max-age=86400, immutable" } },
   );
 }
+

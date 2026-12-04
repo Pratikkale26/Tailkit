@@ -25,7 +25,8 @@ const STABLES = new Set([
 ]);
 const WSOL = "So11111111111111111111111111111111111111112";
 
-export type Persona = { id: string; title: string; line: string };
+/** `line` talks to the reader on the page; `brag` is the same in the first person, for the share card. */
+export type Persona = { id: string; title: string; line: string; brag: string };
 
 export type Wrapped = {
   year: number;
@@ -116,13 +117,13 @@ export function wrap(wallet: string, year: number, transfers: Transfer[], pnl: T
 /** One label for the year, picked by the first rule that fits. */
 export function persona(w: Omit<Wrapped, "persona">, incoming: number): Persona {
   const top = w.topTokens[0];
-  if (w.transfers === 0) return { id: "ghost", title: "The Ghost", line: "Not a single move all year. Respect." };
-  if (w.tokensTouched >= 30) return { id: "degen", title: "The Degen", line: `${w.tokensTouched} different tokens this year. Every launch was your launch.` };
+  if (w.transfers === 0) return { id: "ghost", title: "The Ghost", line: "Not a single move all year. Respect.", brag: "Not a single move all year." };
+  if (w.tokensTouched >= 30) return { id: "degen", title: "The Degen", line: `${w.tokensTouched} different tokens this year. Every launch was your launch.`, brag: `${w.tokensTouched} different tokens this year. Every launch was my launch.` };
   if (incoming >= 20 && w.dust + w.lookalikes * 5 >= incoming / 2)
-    return { id: "magnet", title: "The Scam Magnet", line: "Half your inbox was bait. You didn't bite." };
+    return { id: "magnet", title: "The Scam Magnet", line: "Half your inbox was bait. You didn't bite.", brag: "Half my inbox was bait. I didn't bite." };
   if (w.trading.winRate != null && w.trading.winRate >= 0.6 && w.trading.realizedUsd > 0)
-    return { id: "sniper", title: "The Sniper", line: `${Math.round(w.trading.winRate * 100)}% of your closed trades were winners.` };
-  if (w.activeDays >= 120) return { id: "daily", title: "The Daily Driver", line: `On-chain ${w.activeDays} days this year. Solana is your bank.` };
-  if (top && STABLES.has(top.mint)) return { id: "saver", title: "The Stablecoin Saver", line: `${top.symbol} was your most-moved token. Steady hands.` };
-  return { id: "holder", title: "The Holder", line: "Few moves, on purpose. Patience is a strategy." };
+    return { id: "sniper", title: "The Sniper", line: `${Math.round(w.trading.winRate * 100)}% of your closed trades were winners.`, brag: `${Math.round(w.trading.winRate * 100)}% of my closed trades were winners.` };
+  if (w.activeDays >= 120) return { id: "daily", title: "The Daily Driver", line: `On-chain ${w.activeDays} days this year. Solana is your bank.`, brag: `On-chain ${w.activeDays} days this year. Solana is my bank.` };
+  if (top && STABLES.has(top.mint)) return { id: "saver", title: "The Stablecoin Saver", line: `${top.symbol} was your most-moved token. Steady hands.`, brag: `${top.symbol} was my most-moved token. Steady hands.` };
+  return { id: "holder", title: "The Holder", line: "Few moves, on purpose. Patience is a strategy.", brag: "Few moves, on purpose. Patience is a strategy." };
 }

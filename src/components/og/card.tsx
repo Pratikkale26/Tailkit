@@ -58,12 +58,14 @@ export function OgCard({ eyebrow, title, body }: { eyebrow: string; title: strin
   );
 }
 
-export function OgLogo({ size }: { size: number }) {
+/** `inverted` draws the mark in lime on ink, for use on a lime background. */
+export function OgLogo({ size, inverted = false }: { size: number; inverted?: boolean }) {
+  const [bg, fg] = inverted ? [C.ink, C.brand] : [C.brand, C.ink];
   return (
     <svg width={size} height={size} viewBox="0 0 28 28">
-      <rect x="1" y="1" width="26" height="26" rx="7" fill={C.brand} stroke={C.ink} strokeWidth="2" />
-      <path d="M7 8c1.6 0 2.8 2.2 3.9 5.5s2.8 6.6 6.1 7.2c2.2.3 3.6.2 5.2.2" fill="none" stroke={C.ink} strokeWidth="2.4" strokeLinecap="round" />
-      <circle cx="7" cy="8" r="1.9" fill={C.ink} />
+      <rect x="1" y="1" width="26" height="26" rx="7" fill={bg} stroke={C.ink} strokeWidth="2" />
+      <path d="M7 8c1.6 0 2.8 2.2 3.9 5.5s2.8 6.6 6.1 7.2c2.2.3 3.6.2 5.2.2" fill="none" stroke={fg} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="7" cy="8" r="1.9" fill={fg} />
     </svg>
   );
 }
