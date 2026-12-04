@@ -28,8 +28,10 @@ Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, poo
 | | |
 | --- | --- |
 | ![Token Safety Check](.github/screenshots/token-check.png) | ![Can I Sell?](.github/screenshots/can-i-sell.png) |
-| ![If I Had Bought](.github/screenshots/if-i-had-bought.png) | ![Payment Request](.github/screenshots/payment-request.png) |
-| ![Tokenized Stocks](.github/screenshots/tokenized-stocks.png) | ![New Pools Radar](.github/screenshots/new-pools.png) |
+| ![Solana Pulse](.github/screenshots/pulse.png) | ![Who's Buying?](.github/screenshots/whos-buying.png) |
+| ![Staking Yield](.github/screenshots/staking-yield.png) | ![If I Had Bought, DCA mode](.github/screenshots/if-i-had-bought.png) |
+| ![Impermanent Loss](.github/screenshots/impermanent-loss.png) | ![Payment Request](.github/screenshots/payment-request.png) |
+| ![New Pools Radar](.github/screenshots/new-pools.png) | ![Tokenized Stocks](.github/screenshots/tokenized-stocks.png) |
 
 ## Measured, not guessed
 
@@ -94,7 +96,7 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Verification
 
-Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 89 unit tests and CI on every push.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 91 unit tests and CI on every push.
 
 ## Known limits
 
