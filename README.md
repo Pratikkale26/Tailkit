@@ -12,6 +12,7 @@ Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, poo
 | --- | --- | --- |
 | **Wallet Cleanup** | Which token accounts can I close, burn or sell, and how much SOL comes back? | On-chain token accounts, Coingecko on-chain prices, live Jupiter quotes |
 | **Wallet X-Ray** | What does this wallet hold, what could I actually cash out, which tokens died, and what are my losses? Exports a loss report as PDF and CSV. | Coingecko wallet balances and P&L, live Jupiter quotes |
+| **Address Poisoning** | Has someone planted a look-alike address in my history to catch my next transfer? Shows the fake next to the real address with the copied characters highlighted, how fast it struck, and whether money ever went to it. | Coingecko wallet transfers (30 days) |
 | **NFT Check** | What are my NFTs worth at today's floor, and which ones are phishing airdrops? Liquidity-position NFTs are kept apart so they're never mistaken for spam. | Coingecko NFT collections and floor prices; Helius DAS `getAssetsByOwner` |
 | **Token Safety Check** | Is this token safe to touch? Mint and freeze authority (read on-chain), holder concentration, real liquidity, pool age, buy/sell pressure and a live sell test. | Coingecko token info, holders, pools; Solana RPC; Jupiter |
 | **Can I Sell?** | What would a sale of any size really return, and how big a sale can the market take? | Jupiter quotes ladder, Coingecko price |
@@ -89,6 +90,7 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
   - `onchain.ts`: Coingecko on-chain data and the overstated-pool filter
   - `stake-pool.ts`: decodes SPL stake pool accounts and measures each pool's yield
   - `nft.ts`: phishing-airdrop detection and collection matching
+  - `poison.ts`: look-alike address detection from wallet transfers
   - `flow.ts`: buy/sell flow from token trades
   - `pulse.ts`: trending pools and movers
   - `dca.ts`: dollar-cost averaging schedules
@@ -96,7 +98,7 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Verification
 
-Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 91 unit tests and CI on every push.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 97 unit tests and CI on every push.
 
 ## Known limits
 
