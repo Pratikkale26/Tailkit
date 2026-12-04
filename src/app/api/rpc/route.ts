@@ -10,6 +10,7 @@ const ALLOWED = new Set([
   "getMinimumBalanceForRentExemption",
   "getMultipleAccounts",
   "getParsedAccountInfo",
+  "getRecentPerformanceSamples",
   "getSignatureStatuses",
   "getSignaturesForAddress",
   "getSlot",

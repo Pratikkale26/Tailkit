@@ -18,6 +18,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "new-pools": dynamic(() => import("./new-pools/Tool"), { loading }),
   "tokenized-stocks": dynamic(() => import("./tokenized-stocks/Tool"), { loading }),
   "whos-buying": dynamic(() => import("./whos-buying/Tool"), { loading }),
+  "staking-yield": dynamic(() => import("./staking-yield/Tool"), { loading }),
   pulse: dynamic(() => import("./pulse/Tool"), { loading }),
   "payment-request": dynamic(() => import("./payment-request/Tool"), { loading }),
 };

@@ -106,6 +106,16 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["what if", "investment", "return", "roi", "historical"],
   },
   {
+    slug: "staking-yield",
+    title: "Staking Yield",
+    job: "Which liquid staking token actually pays the most, measured on-chain",
+    description:
+      "Compare JitoSOL, JupSOL, bSOL and other liquid staking tokens by the yield their pools actually paid last epoch, read on-chain, with what it earns on your SOL and whether the market price is above or below the SOL behind it.",
+    category: "calculators",
+    icon: "Percent",
+    keywords: ["staking", "apy", "jitosol", "jupsol", "lst", "liquid staking", "yield", "msol", "bsol"],
+  },
+  {
     slug: "impermanent-loss",
     title: "Impermanent Loss",
     job: "Liquidity pool loss versus holding, with the pool's real fees included",
