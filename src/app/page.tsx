@@ -26,7 +26,7 @@ const PROMISES = [
 ];
 
 // Two headline tools get double-width, colour-filled cards; with 10 tools that fills a 3-column grid exactly.
-const BIG = new Set(["wallet-cleanup", "wallet-xray"]);
+const BIG = new Set(["wallet-cleanup"]);
 const ORDERED = [...TOOLS].sort((a, b) => Number(BIG.has(b.slug)) - Number(BIG.has(a.slug)));
 
 const press =

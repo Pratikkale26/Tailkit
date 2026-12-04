@@ -104,7 +104,7 @@ export default function StakingYield() {
       {data && best && (
         <>
           <div className="flex flex-wrap items-start gap-4">
-            <div className="min-w-0 flex-1">
+            <div className="min-w-0 flex-1 basis-72">
               <Answer tone="good">
                 Best measured yield right now: {best.symbol} at {fmtPct(best.apy!)} a year
                 {amount > 0 ? `, about ${fmtSol(amount * best.apy!)} a year on ${amount.toLocaleString()} SOL` : ""}.

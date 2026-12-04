@@ -71,7 +71,7 @@ function Result({ d, min }: { d: Data; min: number }) {
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start gap-4">
         <TokenAvatar src={t.image} symbol={t.symbol} size={40} />
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-72">
           <Answer tone={tone}>
             {f.trades >= 300 ? `Over the last ${hours(span)}` : "In the last 24 hours"}, trades of {k$(min)}+ bought {k$(f.bought)} and sold {k$(f.sold)} of {t.symbol}:{" "}
             {Math.abs(f.net) < (f.bought + f.sold) * 0.05 ? "roughly even." : f.net > 0 ? `${k$(f.net)} more buying than selling.` : `${k$(-f.net)} more selling than buying.`}

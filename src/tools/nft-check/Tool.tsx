@@ -99,7 +99,7 @@ function Result({ d, wallet }: { d: Data; wallet: string }) {
   return (
     <div className="flex flex-col gap-5">
       <div className="flex flex-wrap items-start gap-4">
-        <div className="min-w-0 flex-1">
+        <div className="min-w-0 flex-1 basis-72">
           <Answer tone={scams.length > d.nfts.length / 2 ? "bad" : valuedCount ? "good" : undefined}>
             {d.nfts.length} NFTs. {parts.join(". ")}.
           </Answer>
@@ -176,8 +176,10 @@ function Result({ d, wallet }: { d: Data; wallet: string }) {
             {positions.map((n) => (
               <li key={n.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
                 <Layers className="size-5 shrink-0 text-ink-2" aria-hidden />
-                <span className="font-medium">{n.name}</span>
-                <span className="text-[12px] text-ink-3">Manage it in the protocol that created it. Don&apos;t burn it: it holds your liquidity.</span>
+                <div className="min-w-0 flex-1">
+                  <p className="font-medium">{n.name}</p>
+                  <p className="text-[12px] text-ink-3">Manage it in the protocol that created it. Don&apos;t burn it: it holds your liquidity.</p>
+                </div>
                 <ExternalLink href={`https://solscan.io/token/${n.id}`} className="ml-auto text-[12px]">
                   Solscan
                 </ExternalLink>
@@ -194,8 +196,10 @@ function Result({ d, wallet }: { d: Data; wallet: string }) {
           <ul className="divide-y divide-line">
             {other.slice(0, 30).map((n) => (
               <li key={n.id} className="flex items-center gap-3 px-4 py-2.5 text-sm">
-                <span className="min-w-0 flex-1 truncate font-medium">{n.name}</span>
-                <span className="truncate text-[12px] text-ink-3">{n.collection?.name || "No collection"}</span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium">{n.name}</p>
+                  <p className="truncate text-[12px] text-ink-3">{n.collection?.name || "No collection"}</p>
+                </div>
                 {n.compressed && <Badge>Compressed</Badge>}
               </li>
             ))}
