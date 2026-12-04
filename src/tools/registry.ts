@@ -78,6 +78,16 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["trending", "gainers", "losers", "movers", "hot", "market", "today"],
   },
   {
+    slug: "whos-buying",
+    title: "Who's Buying?",
+    job: "Who bought and sold a token in the last 24 hours, and whether whales are in or out",
+    description:
+      "Every sizeable trade of a token in the last 24 hours, netted wallet by wallet: total buying versus selling, whales versus small traders, the biggest buyers and sellers, and which of them are top holders.",
+    category: "tokens",
+    icon: "Users",
+    keywords: ["whales", "smart money", "buyers", "sellers", "flow", "accumulation", "trades", "dump"],
+  },
+  {
     slug: "converter",
     title: "Currency Converter",
     job: "Any token to 50+ currencies, including long-tail Solana tokens",
