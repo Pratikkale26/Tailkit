@@ -14,6 +14,7 @@ describe("Coingecko proxy allowlist", () => {
       `onchain/networks/solana/tokens/multi/${A},${A}`,
       `onchain/networks/solana/pools/${A}/ohlcv/day`,
       `onchain/wallets/${A}/pnl`,
+      `onchain/networks/solana/wallets/${A}/transfers`,
       "onchain/pools/megafilter",
       "rwas/markets",
       "rwas/nvidia-xstock/market_chart",
@@ -26,7 +27,7 @@ describe("Coingecko proxy allowlist", () => {
       expect(routeTtl(p), p).not.toBeNull();
   });
   it("refuses everything else, including traversal and other networks", () => {
-    for (const p of ["key", "coins/list", "../secret", `onchain/networks/eth/tokens/${A}`, `onchain/networks/solana/tokens/${A}/../../x`, "coins/bitcoin/history", "onchain/networks/eth/trending_pools", "nfts/mad-lads/../../key", "nfts/ethereum/contract/0xabc", `onchain/networks/solana/tokens/multi/${Array(51).fill(A).join(",")}`])
+    for (const p of ["key", "coins/list", "../secret", `onchain/networks/eth/tokens/${A}`, `onchain/networks/solana/tokens/${A}/../../x`, "coins/bitcoin/history", "onchain/networks/eth/trending_pools", "nfts/mad-lads/../../key", "nfts/ethereum/contract/0xabc", `onchain/networks/eth/wallets/${A}/transfers`, `onchain/networks/solana/tokens/multi/${Array(51).fill(A).join(",")}`])
       expect(routeTtl(p), p).toBeNull();
   });
 });
