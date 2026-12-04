@@ -44,7 +44,8 @@ async function load(wallet: string) {
     }
   }
   const pnl = await getPnl(wallet).catch(() => null);
-  return { w: wrap(wallet, year, transfers, pnl?.tokens ?? []), capped, hasPnl: !!pnl };
+  // The viewer's time zone, so "night owl" means their night.
+  return { w: wrap(wallet, year, transfers, pnl?.tokens ?? [], new Date().getTimezoneOffset()), capped, hasPnl: !!pnl };
 }
 
 export default function SolanaWrapped() {
@@ -83,6 +84,17 @@ function Result({ w, capped, hasPnl, wallet }: { w: Wrapped; capped: boolean; ha
             <div className="flex flex-col gap-2">
               <h2 className="headline text-4xl uppercase sm:text-5xl">{w.persona.title}</h2>
               <p className="text-lg">{w.persona.line}</p>
+              <p className="text-[13px] opacity-80">Why: {w.persona.why}.</p>
+              {w.alsoFits.length > 0 && (
+                <div className="mt-1 flex flex-wrap items-center gap-1.5">
+                  <span className="eyebrow text-[10px]">Also</span>
+                  {w.alsoFits.map((p) => (
+                    <span key={p.id} title={p.why} className="rounded-md border-[1.5px] border-brand-ink px-1.5 py-0.5 text-[12px] font-semibold">
+                      {p.title}
+                    </span>
+                  ))}
+                </div>
+              )}
             </div>
             <span className="num text-[13px] font-medium">{short(wallet)}</span>
           </div>

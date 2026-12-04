@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { NATIVE_SOL, type Transfer } from "@/lib/poison";
-import { persona, wrap, yearWindows } from "@/lib/wrapped";
+import { personas, wrap, yearWindows, type Signals } from "@/lib/wrapped";
 import type { TokenPnl } from "@/lib/xray";
 
 const ME = "Me11111111111111111111111111111111111111Wa11";
@@ -44,10 +44,51 @@ describe("wrap", () => {
     expect(w.trading).toMatchObject({ tokens: 3, realizedUsd: 270, volumeUsd: 3200, best: { symbol: "BONK", usd: 400 }, worst: { symbol: "WIF", usd: -150 } });
     expect(w.trading.winRate).toBeCloseTo(2 / 3);
   });
-  it("picks a persona", () => {
-    expect(w.persona.id).toBe("sniper");
+  it("picks a persona and says why", () => {
+    // 2 of 4 transfers were USDC (the 50% line); 3 closed trades is too few to call a sniper.
+    expect(w.persona.id).toBe("stable");
+    expect(w.persona.why).toBe("50% of transfers in USDC, USDT, PYUSD or USDS");
     expect(wrap(ME, 2026, [], []).persona.id).toBe("ghost");
-    const base = { ...w, tokensTouched: 45 };
-    expect(persona(base, 0).id).toBe("degen");
+  });
+  it("works out the time of day in the viewer's time zone", () => {
+    // 23:00 UTC is 04:30 the next day in India (UTC+5:30, getTimezoneOffset() = -330).
+    const late = Array.from({ length: 30 }, (_, i) => tr({ at: Date.UTC(2026, 2, 2 + i, 23, 0) }));
+    expect(wrap(ME, 2026, late, []).signals.nightShare).toBe(0);
+    expect(wrap(ME, 2026, late, [], -330).signals.nightShare).toBe(1);
+  });
+});
+
+const base: Signals = {
+  transfers: 40, tokensTouched: 6, activeDays: 20, incoming: 10, dust: 0, lookalikes: 0, pumpTokens: 0, solOut: 10, stableOut: 0,
+  stableShare: 0.1, solShare: 0.3, nightShare: 0.1, weekendShare: 0.2, closed: 0, winRate: null, realizedUsd: 0, bought: 0, neverSold: 0,
+};
+const ids = (o: Partial<Signals>) => personas({ ...base, ...o }).map((p) => p.id);
+
+describe("personas", () => {
+  it("falls back to the HODLer only when nothing else fits", () => {
+    expect(ids({})).toEqual(["hodler"]);
+    expect(ids({ tokensTouched: 31 })).toEqual(["degen"]);
+  });
+  it("matches each rule at its threshold, most distinctive first", () => {
+    expect(ids({ solOut: 5_000 })[0]).toBe("whale");
+    expect(ids({ stableOut: 500_000 })[0]).toBe("whale");
+    expect(ids({ pumpTokens: 12, tokensTouched: 30 })).toEqual(["trencher", "degen"]);
+    expect(ids({ pumpTokens: 12, tokensTouched: 40 })).toEqual(["degen"]); // under 40% pump.fun
+    expect(ids({ closed: 5, winRate: 0.6, realizedUsd: 1 })).toEqual(["sniper"]);
+    expect(ids({ closed: 5, winRate: 0.2, realizedUsd: -1 })).toEqual(["exit"]);
+    expect(ids({ bought: 10, neverSold: 7 })).toEqual(["diamond"]);
+    expect(ids({ incoming: 20, dust: 10 })).toEqual(["magnet"]);
+    expect(ids({ activeDays: 150 })).toEqual(["chronic"]);
+    expect(ids({ nightShare: 0.35 })).toEqual(["owl"]);
+    expect(ids({ weekendShare: 0.45 })).toEqual(["weekend"]);
+    expect(ids({ stableShare: 0.5 })).toEqual(["stable"]);
+    expect(ids({ solShare: 0.7, tokensTouched: 5 })).toEqual(["solmaxi"]);
+  });
+  it("needs enough data before judging habits", () => {
+    expect(ids({ transfers: 29, nightShare: 0.9 })).toEqual(["hodler"]);
+    expect(ids({ closed: 4, winRate: 1, realizedUsd: 100 })).toEqual(["hodler"]);
+  });
+  it("gives the reason with the number", () => {
+    expect(personas({ ...base, pumpTokens: 12, tokensTouched: 20 })[0].why).toBe("12 of your 20 tokens were pump.fun launches");
   });
 });
