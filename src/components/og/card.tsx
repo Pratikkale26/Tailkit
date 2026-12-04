@@ -16,7 +16,7 @@ export async function ogOptions() {
   };
 }
 
-const C = { paper: "#f3f1ea", ink: "#111110", ink2: "#3f3e39", brand: "#c4f135", white: "#ffffff" };
+export const C = { paper: "#f3f1ea", ink: "#111110", ink2: "#3f3e39", brand: "#c4f135", white: "#ffffff" };
 
 export function OgCard({ eyebrow, title, body }: { eyebrow: string; title: string; body: string }) {
   return (
@@ -36,11 +36,7 @@ export function OgCard({ eyebrow, title, body }: { eyebrow: string; title: strin
       >
         <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
           <div style={{ display: "flex", alignItems: "center", gap: 16 }}>
-            <svg width="60" height="60" viewBox="0 0 28 28">
-              <rect x="1" y="1" width="26" height="26" rx="7" fill={C.brand} stroke={C.ink} strokeWidth="2" />
-              <path d="M7 8c1.6 0 2.8 2.2 3.9 5.5s2.8 6.6 6.1 7.2c2.2.3 3.6.2 5.2.2" fill="none" stroke={C.ink} strokeWidth="2.4" strokeLinecap="round" />
-              <circle cx="7" cy="8" r="1.9" fill={C.ink} />
-            </svg>
+            <OgLogo size={60} />
             <span style={{ fontSize: 40, fontWeight: 600, color: C.ink, letterSpacing: -1, textTransform: "uppercase" }}>Tailkit</span>
           </div>
           <span
@@ -59,5 +55,15 @@ export function OgCard({ eyebrow, title, body }: { eyebrow: string; title: strin
         </div>
       </div>
     </div>
+  );
+}
+
+export function OgLogo({ size }: { size: number }) {
+  return (
+    <svg width={size} height={size} viewBox="0 0 28 28">
+      <rect x="1" y="1" width="26" height="26" rx="7" fill={C.brand} stroke={C.ink} strokeWidth="2" />
+      <path d="M7 8c1.6 0 2.8 2.2 3.9 5.5s2.8 6.6 6.1 7.2c2.2.3 3.6.2 5.2.2" fill="none" stroke={C.ink} strokeWidth="2.4" strokeLinecap="round" />
+      <circle cx="7" cy="8" r="1.9" fill={C.ink} />
+    </svg>
   );
 }

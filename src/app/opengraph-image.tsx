@@ -7,7 +7,7 @@ export const contentType = "image/png";
 
 export default async function Image() {
   return new ImageResponse(
-    <OgCard eyebrow="10 tools for Solana" title="Free Solana tools that do one job well" body="Get SOL back from dead token accounts, check a token before you buy, export a tax loss report and more." />,
+    <OgCard eyebrow="Free tools for Solana" title="Free Solana tools that do one job well" body="Get SOL back from dead token accounts, check a token before you buy, export a tax loss report and more." />,
     await ogOptions(),
   );
 }
