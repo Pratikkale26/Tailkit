@@ -3,11 +3,12 @@
 import { useMemo, useState } from "react";
 import { TokenAvatar, TokenPicker } from "@/components/TokenPicker";
 import { LineChart, type Series } from "@/components/LineChart";
-import { Answer, ErrorState, Field, Input, LoadingRows, Notice, Panel, ShareButton, ShowData, Stat, Toggle, cx } from "@/components/ui";
+import { Answer, ErrorState, Field, Input, LoadingRows, Notice, Panel, Segmented, ShareButton, ShowData, Stat, Toggle, cx } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { isSolAddress, usd } from "@/lib/cg";
 import { getToken } from "@/lib/onchain";
 import { getDailyPrices, priceAt, type PricePoint } from "@/lib/history";
+import { dca, type Plan } from "@/lib/dca";
 
 const DAY = 86_400_000;
 const axisUsd = (v: number) =>
@@ -48,6 +49,8 @@ export default function IfIHadBought() {
   const [amountParam, setAmountParam] = useQueryState("amount", "1000");
   const [compare, setCompare] = useQueryState("compare", "1");
   const [scale, setScale] = useQueryState("scale", "auto");
+  const [plan, setPlan] = useQueryState("plan", "once");
+  const repeat = plan === "weekly" || plan === "monthly" ? (plan as Plan) : null;
   const [amountText, setAmountText] = useState(amountParam);
   const amount = Number(amountText.replace(/,/g, ""));
   const validAmount = Number.isFinite(amount) && amount > 0;
@@ -92,10 +95,22 @@ export default function IfIHadBought() {
   return (
     <div className="flex flex-col gap-6">
       <div className="grid gap-4 card p-4 sm:p-5 lg:grid-cols-[2fr_1fr_1fr]">
+        <div className="flex flex-wrap items-center justify-between gap-3 lg:col-span-3">
+          <Segmented
+            value={plan}
+            onChange={setPlan}
+            options={[
+              { id: "once", label: "One purchase" },
+              { id: "weekly", label: "Every week" },
+              { id: "monthly", label: "Every month" },
+            ]}
+          />
+          {repeat && <p className="text-[13px] text-ink-3">Dollar-cost averaging: the same amount on a schedule, from the start date to today.</p>}
+        </div>
         <Field label="Token">
           <TokenPicker value={token} onSelect={setToken} autoFocus={!token} />
         </Field>
-        <Field label="Bought on" error={date && !validDate ? "Pick a date in the past." : null}>
+        <Field label={repeat ? "Starting on" : "Bought on"} error={date && !validDate ? "Pick a date in the past." : null}>
           <Input type="date" value={date} max={iso(today - DAY)} min="2013-04-28" onChange={(e) => e.target.value && setDate(e.target.value)} />
           <div className="mt-2 flex flex-wrap gap-1">
             {[
@@ -110,7 +125,7 @@ export default function IfIHadBought() {
             ))}
           </div>
         </Field>
-        <Field label="Amount (USD)" error={amountText && !validAmount ? "Enter an amount above 0." : null}>
+        <Field label={repeat ? `Each ${plan === "weekly" ? "week" : "month"} (USD)` : "Amount (USD)"} error={amountText && !validAmount ? "Enter an amount above 0." : null}>
           <Input
             mono
             inputMode="decimal"
@@ -138,12 +153,14 @@ export default function IfIHadBought() {
       {!token && <p className="text-sm text-ink-3">Pick a token to start. Dead tokens work too: Coingecko keeps their price history.</p>}
       {loading && <LoadingRows rows={5} />}
       {error && <ErrorState title="Couldn't load price history" message={error} onRetry={retry} />}
-      {data && !r && !loading && <ErrorState title="Not enough price history for this date" message="Try a more recent date. Long-tail tokens only have history since their first pool." />}
+      {data && !r && !repeat && !loading && <ErrorState title="Not enough price history for this date" message="Try a more recent date. Long-tail tokens only have history since their first pool." />}
 
-      {data && r && (
+      {data && repeat && validAmount && <DcaView data={data} from={fromMs} today={today} amount={amount} plan={repeat} compare={compare === "1"} />}
+
+      {data && r && !repeat && (
         <>
           <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="flex items-center gap-3">
+            <div className="flex min-w-0 flex-1 basis-72 items-center gap-3">
               <TokenAvatar src={data.token.image} symbol={data.token.symbol} size={36} />
               <Answer tone={r.changePct >= 0 ? "good" : "bad"}>
                 {usd(amount)} of {data.token.symbol} on {nice(r.main.buy.t)} would be worth {usd(r.last.v)} today ({r.changePct >= 0 ? "+" : ""}
@@ -187,9 +204,9 @@ export default function IfIHadBought() {
                 ...(r.sol && data.token.address !== "So11111111111111111111111111111111111111112" ? [{ label: "SOL instead", v: r.sol.path.at(-1)?.v ?? amount, primary: false }] : []),
                 ...(r.btc ? [{ label: "BTC instead", v: r.btc.path.at(-1)?.v ?? amount, primary: false }] : []),
               ].map((c) => (
-                <div key={c.label} className={cx("rounded-lg border bg-surface p-4", c.primary ? "border-ink-3" : "border-line")}>
-                  <p className="text-[12px] text-ink-3">{c.label}</p>
-                  <p className="num text-lg font-medium">{usd(c.v)}</p>
+                <div key={c.label} className={cx("rounded-lg border-2 bg-surface p-4", c.primary ? "border-edge shadow-hard-sm" : "border-line-strong")}>
+                  <p className="eyebrow text-ink-3">{c.label}</p>
+                  <p className="headline text-xl">{usd(c.v)}</p>
                   <p className={cx("num text-[13px]", c.v >= amount ? "text-accent" : "text-danger")}>
                     {c.v >= amount ? "+" : ""}
                     {((c.v / amount - 1) * 100).toFixed(0)}%
@@ -204,5 +221,89 @@ export default function IfIHadBought() {
         </>
       )}
     </div>
+  );
+}
+
+type Loaded = Awaited<ReturnType<typeof load>>;
+
+function DcaView({ data, from, today, amount, plan, compare }: { data: Loaded; from: number; today: number; amount: number; plan: Plan; compare: boolean }) {
+  const res = useMemo(() => {
+    const main = dca(data.main.points, from, today, amount, plan);
+    if (!main || main.path.length < 2) return null;
+    const isSol = data.token.address === "So11111111111111111111111111111111111111112";
+    return {
+      main,
+      sol: isSol ? null : dca(data.sol, main.buys[0].t, today, amount, plan),
+      btc: dca(data.btc, main.buys[0].t, today, amount, plan),
+      // The same total, all on day one.
+      lump: track(data.main.points, main.buys[0].t, today, main.invested),
+    };
+  }, [data, from, today, amount, plan]);
+
+  if (!res) return <ErrorState title="Not enough price history for this plan" message="Try a more recent start date." />;
+  const { main } = res;
+  const t = data.token.symbol;
+  const gain = (main.value / main.invested - 1) * 100;
+  const nowPrice = data.main.points.at(-1)?.p ?? 0;
+  const every = plan === "weekly" ? "every week" : "every month";
+  const series: Series[] = [
+    { id: "token", label: `${t} plan`, points: main.path.map((p) => ({ t: p.t, v: p.v })), tone: "primary" },
+    { id: "in", label: "Put in", points: main.path.map((p) => ({ t: p.t, v: p.invested })), tone: "faint" },
+    ...(compare && res.sol ? [{ id: "sol", label: "SOL plan", points: res.sol.path.map((p) => ({ t: p.t, v: p.v })), tone: "ink" as const, dash: "6 4" }] : []),
+    ...(compare && res.btc ? [{ id: "btc", label: "BTC plan", points: res.btc.path.map((p) => ({ t: p.t, v: p.v })), tone: "muted" as const, dash: "2 3" }] : []),
+  ];
+  const lumpValue = res.lump?.path.at(-1)?.v ?? null;
+
+  return (
+    <>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="flex min-w-0 flex-1 basis-72 items-center gap-3">
+          <TokenAvatar src={data.token.image} symbol={t} size={36} />
+          <Answer tone={gain >= 0 ? "good" : "bad"}>
+            {usd(amount)} of {t} {every} since {nice(main.buys[0].t)} ({main.buys.length} buys, {usd(main.invested)} in total) would be worth {usd(main.value)} today (
+            {gain >= 0 ? "+" : ""}
+            {gain.toFixed(Math.abs(gain) < 1 ? 2 : 0)}%).
+          </Answer>
+        </div>
+        <ShareButton />
+      </div>
+
+      <div className="grid grid-cols-2 gap-4 card p-4 sm:grid-cols-4">
+        <Stat label="Put in" value={usd(main.invested)} sub={`${main.buys.length} buys of ${usd(amount)}`} />
+        <Stat label="Worth now" value={usd(main.value)} tone={main.value >= main.invested ? "good" : "bad"} sub={`${usd(main.value - main.invested)}`} />
+        <Stat label="Your average price" value={usd(main.avgPrice)} sub={`now ${usd(nowPrice)}`} tone={nowPrice >= main.avgPrice ? "good" : "bad"} />
+        <Stat
+          label="All on day one instead"
+          value={lumpValue != null ? usd(lumpValue) : "—"}
+          sub={lumpValue != null ? `${usd(main.invested)} at once: ${lumpValue > main.value ? "better" : "worse"} than the plan` : undefined}
+        />
+      </div>
+
+      <Panel title="Value over time">
+        <LineChart series={series} format={axisUsd} ariaLabel={`Value of buying ${usd(amount)} of ${t} ${every} since ${nice(main.buys[0].t)}`} />
+      </Panel>
+
+      {compare && (
+        <div className="grid gap-3 sm:grid-cols-3">
+          {[
+            { label: `${t} plan`, v: main.value, primary: true },
+            ...(res.sol ? [{ label: "Same plan in SOL", v: res.sol.value, primary: false }] : []),
+            ...(res.btc ? [{ label: "Same plan in BTC", v: res.btc.value, primary: false }] : []),
+          ].map((c) => (
+            <div key={c.label} className={cx("rounded-lg border-2 bg-surface p-4", c.primary ? "border-edge shadow-hard-sm" : "border-line-strong")}>
+              <p className="eyebrow text-ink-3">{c.label}</p>
+              <p className="headline text-xl">{usd(c.v)}</p>
+              <p className={cx("num text-[13px]", c.v >= main.invested ? "text-accent" : "text-danger")}>
+                {c.v >= main.invested ? "+" : ""}
+                {((c.v / main.invested - 1) * 100).toFixed(0)}%
+              </p>
+            </div>
+          ))}
+        </div>
+      )}
+
+      <p className="text-[12px] text-ink-3">Each buy uses that day&apos;s closing price from Coingecko. Ignores fees, slippage and taxes. Past performance isn&apos;t a prediction.</p>
+      <ShowData sources={[data.main.source]} raw={main.buys.map((b) => ({ date: iso(b.t), price_usd: b.p, units: b.units }))} />
+    </>
   );
 }
