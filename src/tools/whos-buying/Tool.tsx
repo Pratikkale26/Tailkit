@@ -24,7 +24,7 @@ export default function WhosBuying() {
       getTopHolders(token).catch(() => [] as Holder[]),
     ]);
     const trades = parseTrades(raw, token);
-    return { token: summary, trades, flow: summarizeFlow(trades), holders: new Map(holders.map((h) => [h.address, h])), raw };
+    return { token: summary, trades, flow: summarizeFlow(trades), capped: raw.data.length >= 300, holders: new Map(holders.map((h) => [h.address, h])), raw };
   });
 
   return (
@@ -50,7 +50,7 @@ export default function WhosBuying() {
   );
 }
 
-type Data = { token: Awaited<ReturnType<typeof getToken>>; flow: FlowSummary; holders: Map<string, Holder>; raw: unknown };
+type Data = { token: Awaited<ReturnType<typeof getToken>>; flow: FlowSummary; capped: boolean; holders: Map<string, Holder>; raw: unknown };
 
 function Result({ d, min }: { d: Data; min: number }) {
   const { flow: f, token: t } = d;
@@ -73,7 +73,7 @@ function Result({ d, min }: { d: Data; min: number }) {
         <TokenAvatar src={t.image} symbol={t.symbol} size={40} />
         <div className="min-w-0 flex-1 basis-72">
           <Answer tone={tone}>
-            {f.trades >= 300 ? `Over the last ${hours(span)}` : "In the last 24 hours"}, trades of {k$(min)}+ bought {k$(f.bought)} and sold {k$(f.sold)} of {t.symbol}:{" "}
+            {d.capped ? `Over the last ${hours(span)}` : "In the last 24 hours"}, trades of {k$(min)}+ bought {k$(f.bought)} and sold {k$(f.sold)} of {t.symbol}:{" "}
             {Math.abs(f.net) < (f.bought + f.sold) * 0.05 ? "roughly even." : f.net > 0 ? `${k$(f.net)} more buying than selling.` : `${k$(-f.net)} more selling than buying.`}
             {holderSells.length > 0 && ` ${holderSells.length} of the top holders sold.`}
           </Answer>
@@ -153,7 +153,7 @@ function Result({ d, min }: { d: Data; min: number }) {
             </thead>
             <tbody className="divide-y divide-line">
               {f.biggest.slice(0, 15).map((tr) => (
-                <tr key={tr.tx + tr.wallet + tr.usd}>
+                <tr key={tr.tx + tr.wallet}>
                   <td className="num py-2 pl-4 text-ink-2">{time(tr.at)}</td>
                   <td className="py-2 pl-3">
                     <Badge tone={tr.side === "buy" ? "good" : "bad"}>{tr.side}</Badge>

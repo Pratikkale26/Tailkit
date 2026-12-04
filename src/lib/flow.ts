@@ -7,8 +7,42 @@ type TradesResponse = { data: { attributes: Record<string, unknown> }[] };
 /**
  * Coingecko's token trades are labelled relative to each pool's base token, so the direction
  * is worked out from which side of the swap our token is on. Anomalous trades are dropped.
+ *
+ * Each pool hop is listed as its own trade, so one swap can show up several times: the same fill
+ * logged twice, a route that only passes through the token (buy then sell), or an arbitrage loop.
+ * Trades are merged per transaction and wallet into their net effect on the token; a transaction
+ * that leaves the wallet holding about the same amount is dropped.
  */
 export function parseTrades(r: TradesResponse, mint: string): Trade[] {
+  return mergeByTx(rawTrades(r, mint));
+}
+
+function mergeByTx(trades: Trade[]): Trade[] {
+  const seen = new Set<string>();
+  const groups = new Map<string, Trade[]>();
+  for (const t of trades) {
+    const dup = `${t.tx}|${t.wallet}|${t.side}|${t.amount}`;
+    if (seen.has(dup)) continue;
+    seen.add(dup);
+    const k = `${t.tx}|${t.wallet}`;
+    groups.set(k, [...(groups.get(k) ?? []), t]);
+  }
+  const out: Trade[] = [];
+  for (const g of groups.values()) {
+    if (g.length === 1) {
+      out.push(g[0]);
+      continue;
+    }
+    const net = g.reduce((s, t) => s + (t.side === "buy" ? t.amount : -t.amount), 0);
+    const gross = g.reduce((s, t) => s + t.amount, 0);
+    if (!gross || Math.abs(net) < gross * 0.01) continue; // passed straight through
+    const usdPerToken = g.reduce((s, t) => s + t.usd, 0) / gross;
+    out.push({ ...g[0], side: net > 0 ? "buy" : "sell", amount: Math.abs(net), usd: Math.abs(net) * usdPerToken });
+  }
+  return out;
+}
+
+function rawTrades(r: TradesResponse, mint: string): Trade[] {
   const out: Trade[] = [];
   for (const { attributes: a } of r.data) {
     if (a.is_anomalous) continue;

@@ -26,6 +26,41 @@ describe("parseTrades", () => {
   });
 });
 
+describe("parseTrades merges multi-hop swaps", () => {
+  const leg = (o: Record<string, unknown>) => trade({ tx_from_address: "W", ...o });
+  it("drops a fill logged twice, a pass-through route and an arbitrage loop", () => {
+    const t = parseTrades(
+      {
+        data: [
+          // the same fill twice
+          leg({ tx_hash: "dup", from_token_address: "USDC", to_token_address: M, from_token_amount: "1500", to_token_amount: "700", volume_in_usd: "1500" }),
+          leg({ tx_hash: "dup", from_token_address: "USDC", to_token_address: M, from_token_amount: "1500", to_token_amount: "700", volume_in_usd: "1500" }),
+          // SOL -> MINT -> OTHER: MINT only passed through
+          leg({ tx_hash: "hop", from_token_address: "SOL", to_token_address: M, from_token_amount: "21", to_token_amount: "678", volume_in_usd: "1398" }),
+          leg({ tx_hash: "hop", from_token_address: M, to_token_address: "OTHER", from_token_amount: "678", to_token_amount: "69", volume_in_usd: "1398" }),
+          // sell then buy back the same amount
+          leg({ tx_hash: "arb", from_token_address: M, to_token_address: "USDC", from_token_amount: "675", to_token_amount: "1374", volume_in_usd: "1362" }),
+          leg({ tx_hash: "arb", from_token_address: "USDC", to_token_address: M, from_token_amount: "1373", to_token_amount: "675", volume_in_usd: "1374" }),
+        ],
+      },
+      M,
+    );
+    expect(t.map((x) => [x.tx, x.side, x.usd, x.amount])).toEqual([["dup", "buy", 1500, 700]]);
+  });
+  it("keeps the net of a split buy", () => {
+    const t = parseTrades(
+      {
+        data: [
+          leg({ tx_hash: "s", from_token_address: "USDC", to_token_address: M, to_token_amount: "300", volume_in_usd: "600" }),
+          leg({ tx_hash: "s", from_token_address: "SOL", to_token_address: M, to_token_amount: "200", volume_in_usd: "400" }),
+        ],
+      },
+      M,
+    );
+    expect(t.map((x) => [x.side, x.usd, x.amount])).toEqual([["buy", 1000, 500]]);
+  });
+});
+
 describe("summarizeFlow", () => {
   it("nets each wallet and splits volume by trade size", () => {
     const at = 1_000;
