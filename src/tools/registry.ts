@@ -46,6 +46,16 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["pnl", "portfolio", "tax", "loss", "harvest", "csv", "pdf", "graveyard"],
   },
   {
+    slug: "address-poisoning",
+    title: "Address Poisoning",
+    job: "Find look-alike addresses planted in your history to steal your next transfer",
+    description:
+      "Scans a wallet's last 30 days of transfers for fake addresses that copy the start and end of ones you really use, shows the difference, and tells you if money ever went to one.",
+    category: "wallet",
+    icon: "ShieldAlert",
+    keywords: ["address poisoning", "look-alike", "scam", "dust", "phishing", "fake address", "transfer", "security"],
+  },
+  {
     slug: "nft-check",
     title: "NFT Check",
     job: "What your NFTs are worth at floor, and which ones are scam airdrops",
