@@ -38,33 +38,37 @@ export function routeTtl(path: string): number | null {
   return ROUTES.find((r) => r.re.test(path))?.ttl ?? null;
 }
 
-// Errors cross the "use cache" boundary as plain Errors, so the status travels in the message.
-const ERR_PREFIX = "CG_UPSTREAM:";
+export type CgResult = { ok: true; data: unknown } | { ok: false; status: number };
 
-function upstreamError(status: number, body: string) {
-  return new Error(`${ERR_PREFIX}${status}:${body}`);
+/** The proxy's response status for an upstream failure. Upstream bodies are never forwarded: they can echo request details. */
+export function proxyStatus(upstream: number): number {
+  return upstream === 404 || upstream === 429 || upstream === 400 ? upstream : 502;
 }
 
-export function parseUpstreamError(e: unknown): { status: number; body: string } | null {
-  const msg = e instanceof Error ? e.message : String(e);
-  const i = msg.indexOf(ERR_PREFIX);
-  if (i < 0) return null;
-  const rest = msg.slice(i + ERR_PREFIX.length);
-  const sep = rest.indexOf(":");
-  return { status: parseInt(rest.slice(0, sep), 10) || 502, body: rest.slice(sep + 1) };
-}
-
-// Cached by (path, query, ttl). Errors are thrown, so they are never cached.
-export async function cgFetch(path: string, query: string, ttl: number): Promise<unknown> {
+// Cached by (path, query, ttl). Failures are returned, not thrown: in production Next replaces the
+// message of anything thrown inside "use cache", so a thrown status would be lost.
+export async function cgFetch(path: string, query: string, ttl: number): Promise<CgResult> {
   "use cache";
-  cacheLife({ stale: Math.min(ttl, 300), revalidate: ttl, expire: ttl * 20 });
-
   const key = process.env.COINGECKO_API_KEY;
-  if (!key) throw upstreamError(500, "COINGECKO_API_KEY is not set");
-
-  const res = await fetch(`${BASE}${path}${query ? `?${query}` : ""}`, {
-    headers: { "x-cg-pro-api-key": key, accept: "application/json" },
-  });
-  if (!res.ok) throw upstreamError(res.status, (await res.text()).slice(0, 300));
-  return res.json();
+  if (!key) {
+    cacheLife("seconds");
+    return { ok: false, status: 500 };
+  }
+  let res: Response;
+  try {
+    res = await fetch(`${BASE}${path}${query ? `?${query}` : ""}`, {
+      headers: { "x-cg-pro-api-key": key, accept: "application/json" },
+    });
+  } catch {
+    cacheLife("seconds");
+    return { ok: false, status: 502 };
+  }
+  if (!res.ok) {
+    // "Not found" holds for a while; rate limits and outages are retried almost at once.
+    if (res.status === 404) cacheLife("minutes");
+    else cacheLife("seconds");
+    return { ok: false, status: res.status };
+  }
+  cacheLife({ stale: Math.min(ttl, 300), revalidate: ttl, expire: ttl * 20 });
+  return { ok: true, data: await res.json() };
 }

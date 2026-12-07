@@ -10,6 +10,7 @@ import { useFetch, useQueryState } from "@/lib/hooks";
 import { ago, cg, pct, short, usd } from "@/lib/cg";
 import { isSuspiciousPool } from "@/lib/onchain";
 import { getAuthorities } from "@/lib/authority";
+import { knownIssuer as known } from "@/lib/known-tokens";
 import { parseTrending, pickMovers, type MarketCoin, type Mover, type TrendWindow } from "@/lib/pulse";
 
 const WINDOWS = { m5: "5m", h1: "1h", h6: "6h", h24: "24h" } as const;
@@ -136,7 +137,9 @@ export default function Pulse() {
                       </td>
                       <td className="py-2.5 pl-3">
                         <div className="flex max-w-56 flex-wrap gap-1">
-                          {a ? (
+                          {known(r.token.address) ? (
+                            <Badge>{known(r.token.address)!.kind === "lst" ? "Liquid staking" : `Issued by ${known(r.token.address)!.issuer}`}</Badge>
+                          ) : a ? (
                             a.mint && a.freeze ? (
                               <Badge tone="good">Authorities revoked</Badge>
                             ) : (

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { runChecks, verdict } from "@/lib/risk";
+import { extensionChecks, runChecks, verdict } from "@/lib/risk";
+import { parseMint, type MintFlags } from "@/lib/authority";
 import { credibleLiquidity, isSuspiciousPool, mainPool, type Pool, type TokenInfo } from "@/lib/onchain";
 
 const NOW = Date.parse("2026-12-01T00:00:00Z");
@@ -91,5 +92,88 @@ describe("runChecks + verdict", () => {
     const liq = c.find((x) => x.id === "liquidity")!;
     expect(liq.label).toBe("Real depth confirmed");
     expect(liq.detail).toMatch(/Measured/);
+  });
+});
+
+describe("known issuers and Token-2022 extensions", () => {
+  const USDC = "EPjFWdd5AufqSSqeM2qN1xzybapC8G4wEGGkZwyTDt1v";
+  const PYUSD = "2b1kV6DkPAnxd5ixfnxCpjxmKwqjjaYmCZfHsFu24GXo";
+  const JITOSOL = "J1toso1uCk3RLmjorhTtrVwY9HJ7X8V9yYac6Y7kGCPn";
+  const live = info({ mintAuthority: "yes", freezeAuthority: "yes" });
+  // PYUSD's mint account as returned by jsonParsed on mainnet (7 Dec 2026), trimmed.
+  const pyusdMint = {
+    mintAuthority: "DRXA1H9SjZPyPCEeuAWpfwk8GqVW6dZsKFAtdfpFwApX",
+    freezeAuthority: "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+    extensions: [
+      { extension: "mintCloseAuthority", state: { closeAuthority: "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk" } },
+      { extension: "permanentDelegate", state: { delegate: "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk" } },
+      { extension: "transferFeeConfig", state: { newerTransferFee: { epoch: 605, maximumFee: 0, transferFeeBasisPoints: 0 }, olderTransferFee: { epoch: 605, maximumFee: 0, transferFeeBasisPoints: 0 }, transferFeeConfigAuthority: "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk" } },
+      { extension: "transferHook", state: { authority: "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk", programId: null } },
+    ],
+  };
+
+  it("doesn't call USDC high risk for having an issuer", () => {
+    const checks = runChecks({ info: live, mint: USDC, pools: [pool()], now: NOW });
+    expect(checks.find((c) => c.id === "mint")?.status).toBe("info");
+    expect(checks.find((c) => c.id === "freeze")?.label).toBe("Circle can freeze accounts");
+    expect(checks.some((c) => c.status === "fail")).toBe(false);
+    expect(verdict(checks).level).toBe("low");
+  });
+
+  it("explains an LST's mint authority as stake-pool deposits", () => {
+    const checks = runChecks({ info: info({ mintAuthority: "yes" }), mint: JITOSOL, now: NOW });
+    expect(checks.find((c) => c.id === "mint")).toMatchObject({ status: "info", label: "Supply follows SOL deposits" });
+  });
+
+  it("still fails an unknown token with live authorities", () => {
+    const checks = runChecks({ info: live, mint: "Unknown1111111111111111111111111111111111111", now: NOW });
+    expect(checks.filter((c) => c.status === "fail").map((c) => c.id)).toEqual(["mint", "freeze"]);
+    expect(verdict(checks).level).toBe("high");
+  });
+
+  it("parses Token-2022 extensions from a parsed mint", () => {
+    expect(parseMint(pyusdMint)).toEqual({
+      mintAuthority: pyusdMint.mintAuthority,
+      freezeAuthority: pyusdMint.freezeAuthority,
+      permanentDelegate: "2apBGMsS6ti9RyF5TwQTDswXBWskiJP2LD4cUEDqYJjk",
+      transferFee: { bps: 0, changeable: true },
+      transferHook: { program: null, changeable: true },
+    });
+    expect(parseMint({ mintAuthority: null, freezeAuthority: null })).toEqual({ mintAuthority: null, freezeAuthority: null });
+  });
+
+  it("gives a known issuer's extensions as context, never a verdict", () => {
+    const checks = runChecks({ info: { ...live, distribution: { top10: 86, r11_20: 4, r21_40: 3, rest: 7 } }, mint: PYUSD, chain: parseMint(pyusdMint), now: NOW });
+    expect(checks.find((c) => c.id === "concentration")?.status).toBe("info");
+    const ext = checks.filter((c) => ["delegate", "transfer-fee", "transfer-hook"].includes(c.id));
+    expect(ext).toHaveLength(3);
+    expect(ext.every((c) => c.status === "info")).toBe(true);
+    expect(verdict(checks).level).toBe("low");
+  });
+
+  it("flags the same powers on an unknown token", () => {
+    const flags = parseMint(pyusdMint);
+    const ids = (cs: ReturnType<typeof extensionChecks>, s: string) => cs.filter((c) => c.status === s).map((c) => c.id);
+    const cs = extensionChecks(flags, undefined);
+    expect(ids(cs, "fail")).toEqual(["delegate"]);
+    expect(ids(cs, "warn")).toEqual(["transfer-fee", "transfer-hook"]);
+  });
+
+  it("grades transfer fees, hooks, frozen defaults and pauses", () => {
+    const base = { mintAuthority: null, freezeAuthority: null };
+    const one = (f: Partial<MintFlags>) => extensionChecks({ ...base, ...f }, undefined)[0];
+    expect(one({ transferFee: { bps: 500, changeable: false } })).toMatchObject({ status: "warn", label: "Every transfer pays a 5.0% fee" });
+    expect(one({ transferFee: { bps: 1500, changeable: false } }).status).toBe("fail");
+    expect(extensionChecks({ ...base, transferFee: { bps: 0, changeable: false } }, undefined)).toEqual([]);
+    expect(one({ transferHook: { program: "Hook111111111111111111111111111111111111111", changeable: false } }).status).toBe("warn");
+    expect(one({ defaultFrozen: true }).status).toBe("fail");
+    expect(one({ nonTransferable: true }).status).toBe("fail");
+    expect(one({ pausable: { paused: true } }).status).toBe("fail");
+    expect(one({ pausable: { paused: false } }).status).toBe("warn");
+  });
+
+  it("takes the higher of the old and new transfer fee", () => {
+    const f = parseMint({ extensions: [{ extension: "transferFeeConfig", state: { olderTransferFee: { transferFeeBasisPoints: 300 }, newerTransferFee: { transferFeeBasisPoints: 100 } } }] });
+    expect(f.transferFee).toEqual({ bps: 300, changeable: false });
   });
 });

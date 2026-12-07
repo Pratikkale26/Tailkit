@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { routeTtl } from "@/lib/cg-server";
+import { proxyStatus, routeTtl } from "@/lib/cg-server";
 
 const A = "DezXAZ8z7PnrnRJjz3wXBoRgixCa6xjnB7YaB1pPB263";
 
@@ -29,5 +29,14 @@ describe("Coingecko proxy allowlist", () => {
   it("refuses everything else, including traversal and other networks", () => {
     for (const p of ["key", "coins/list", "../secret", `onchain/networks/eth/tokens/${A}`, `onchain/networks/solana/tokens/${A}/../../x`, "coins/bitcoin/history", "onchain/networks/eth/trending_pools", "nfts/mad-lads/../../key", "nfts/ethereum/contract/0xabc", `onchain/networks/eth/wallets/${A}/transfers`, `onchain/networks/solana/tokens/multi/${Array(51).fill(A).join(",")}`])
       expect(routeTtl(p), p).toBeNull();
+  });
+});
+
+describe("proxy error mapping", () => {
+  it("passes through statuses the client acts on and hides the rest", () => {
+    expect(proxyStatus(404)).toBe(404);
+    expect(proxyStatus(429)).toBe(429);
+    expect(proxyStatus(400)).toBe(400);
+    for (const s of [401, 403, 500, 502, 503]) expect(proxyStatus(s)).toBe(502);
   });
 });

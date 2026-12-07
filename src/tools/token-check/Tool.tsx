@@ -1,12 +1,13 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, CircleHelp, ShieldAlert, TriangleAlert, XCircle } from "lucide-react";
+import { CheckCircle2, CircleHelp, Info, ShieldAlert, TriangleAlert, XCircle } from "lucide-react";
 import { TokenAvatar, TokenPicker } from "@/components/TokenPicker";
 import { Answer, Badge, CopyButton, ErrorState, ExternalLink, LoadingRows, Panel, ShareButton, ShowData, Sparkline, Stat, Toggle, cx } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { credibleLiquidity, getHoldersChart, isSuspiciousPool, mainPool, getToken, getTokenInfo, getTokenPools, getTopHolders, type Holder, type HolderPoint, type Pool, type TokenInfo, type TokenSummary } from "@/lib/onchain";
 import { runChecks, verdict, type Check, type ExitTest } from "@/lib/risk";
+import { parseMint, type MintFlags } from "@/lib/authority";
 import { getQuote, isNoRoute } from "@/lib/jupiter";
 import { PublicKey, type Connection } from "@solana/web3.js";
 import { useConnection } from "@solana/wallet-adapter-react";
@@ -20,8 +21,8 @@ type Report = {
   chart?: HolderPoint[];
   exit?: ExitTest;
   depth?: ExitTest;
-  /** Mint/freeze authority read from the mint account itself. */
-  chainAuth?: { mint: boolean; freeze: boolean };
+  /** The mint account itself: authorities and Token-2022 extensions. */
+  chainAuth?: MintFlags;
   failed: string[];
 };
 
@@ -47,8 +48,7 @@ async function chainAuthority(connection: Connection, mint: string) {
   const acc = await connection.getParsedAccountInfo(new PublicKey(mint));
   const data = acc.value?.data;
   if (!data || !("parsed" in data) || data.parsed?.type !== "mint") return undefined;
-  const info = data.parsed.info as { mintAuthority: string | null; freezeAuthority: string | null };
-  return { mint: !!info.mintAuthority, freeze: !!info.freezeAuthority };
+  return parseMint(data.parsed.info);
 }
 
 async function loadReport(address: string, connection: Connection): Promise<Report> {
@@ -73,8 +73,8 @@ async function loadReport(address: string, connection: Connection): Promise<Repo
   const tokenInfo = val(info);
   // The chain is the source of truth for authorities; Coingecko is sometimes "unknown".
   if (tokenInfo && chainAuth) {
-    tokenInfo.mintAuthority = chainAuth.mint ? "yes" : "no";
-    tokenInfo.freezeAuthority = chainAuth.freeze ? "yes" : "no";
+    tokenInfo.mintAuthority = chainAuth.mintAuthority ? "yes" : "no";
+    tokenInfo.freezeAuthority = chainAuth.freezeAuthority ? "yes" : "no";
   }
   const [exit, depth] = token.status === "fulfilled" ? await Promise.all([exitTest(token.value), exitTest(token.value, DEPTH_USD)]) : [undefined, undefined];
   return { token: val(token), info: tokenInfo, holders: val(holders), pools: val(pools), chart: val(chart), exit, depth, chainAuth, failed };
@@ -106,7 +106,7 @@ const LEVEL = {
 
 function ReportView({ address, r }: { address: string; r: Report }) {
   const [showPassed, setShowPassed] = useState(true);
-  const checks = runChecks({ token: r.token, info: r.info, pools: r.pools, holders: r.chart, exit: r.exit, depth: r.depth });
+  const checks = runChecks({ token: r.token, info: r.info, mint: address, chain: r.chainAuth, pools: r.pools, holders: r.chart, exit: r.exit, depth: r.depth });
   const v = verdict(checks);
   const L = LEVEL[v.level];
   const t = r.token;
@@ -273,13 +273,13 @@ function ReportView({ address, r }: { address: string; r: Report }) {
   );
 }
 
-const order = (c: Check) => ({ fail: 0, warn: 1, unknown: 2, pass: 3 })[c.status];
+const order = (c: Check) => ({ fail: 0, warn: 1, info: 2, unknown: 3, pass: 4 })[c.status];
 
 function CheckRow({ c }: { c: Check }) {
-  const Icon = c.status === "pass" ? CheckCircle2 : c.status === "warn" ? TriangleAlert : c.status === "fail" ? XCircle : CircleHelp;
+  const Icon = c.status === "pass" ? CheckCircle2 : c.status === "warn" ? TriangleAlert : c.status === "fail" ? XCircle : c.status === "info" ? Info : CircleHelp;
   return (
     <li className="flex gap-3 px-4 py-3">
-      <Icon className={cx("mt-0.5 size-4 shrink-0", c.status === "pass" && "text-accent", c.status === "warn" && "text-warn", c.status === "fail" && "text-danger", c.status === "unknown" && "text-ink-3")} aria-label={c.status} />
+      <Icon className={cx("mt-0.5 size-4 shrink-0", c.status === "pass" && "text-accent", c.status === "warn" && "text-warn", c.status === "fail" && "text-danger", (c.status === "unknown" || c.status === "info") && "text-ink-3")} aria-label={c.status} />
       <div>
         <p className="text-sm font-medium">{c.label}</p>
         <p className="text-[13px] text-ink-2">{c.detail}</p>

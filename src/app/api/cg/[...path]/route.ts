@@ -1,5 +1,5 @@
 import type { NextRequest } from "next/server";
-import { cgFetch, parseUpstreamError, routeTtl } from "@/lib/cg-server";
+import { cgFetch, proxyStatus, routeTtl } from "@/lib/cg-server";
 import { clientIp, rateLimit, tooMany } from "@/lib/rate-limit";
 
 // A Wallet X-Ray or Cleanup scan makes ~30 calls; this leaves room for several per minute.
@@ -20,17 +20,19 @@ export async function GET(req: NextRequest, ctx: RouteContext<"/api/cg/[...path]
   const query = new URLSearchParams(params).toString();
 
   try {
-    const data = await cgFetch(path, query, ttl);
-    return Response.json(data, {
+    const r = await cgFetch(path, query, ttl);
+    if (!r.ok) {
+      if (r.status === 500) console.error("cg proxy: COINGECKO_API_KEY is not set");
+      const status = r.status === 500 ? 500 : proxyStatus(r.status);
+      return Response.json(
+        { error: r.status === 500 ? "Proxy misconfigured" : "Upstream error", status: r.status },
+        { status, headers: { "cache-control": "no-store", ...(status === 429 ? { "retry-after": "2" } : {}) } },
+      );
+    }
+    return Response.json(r.data, {
       headers: { "cache-control": `public, s-maxage=${ttl}, stale-while-revalidate=${ttl * 5}` },
     });
   } catch (e) {
-    const up = parseUpstreamError(e);
-    if (up) {
-      // Never forward upstream bodies verbatim; they can echo request details.
-      const status = up.status === 404 ? 404 : up.status === 429 ? 429 : up.status === 400 ? 400 : 502;
-      return Response.json({ error: "Upstream error", status: up.status }, { status });
-    }
     console.error("cg proxy", e);
     return Response.json({ error: "Proxy failure" }, { status: 500 });
   }

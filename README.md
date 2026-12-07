@@ -2,7 +2,9 @@
 
 Free Solana tools that each do one job, properly. No sign-up. Paste any address to look; connect a wallet only when a tool has to send a transaction.
 
-Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, pool, holder, wallet balance and P&L figure comes live from the **Coingecko API**.
+Built from scratch for the Long Tail hackathon (Coingecko API × Superteam), Consumer Apps track; the first commit is from 3 December 2026. Every price, pool, holder, wallet balance and P&L figure comes live from the **Coingecko API**.
+
+**Live: [tailkit.site](https://tailkit.site)**. Nothing to install: open a tool, paste an address.
 
 ![Home](.github/screenshots/home.png)
 
@@ -15,7 +17,7 @@ Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, poo
 | **Solana Wrapped** | My year on Solana: active days, busiest month, most-moved tokens, best and worst trades, scams dodged, and a share card for X | Coingecko wallet transfers (a year, in 30-day windows) and wallet P&L; card drawn with `next/og` |
 | **Address Poisoning** | Has someone planted a look-alike address in my history to catch my next transfer? Shows the fake next to the real address with the copied characters highlighted, how fast it struck, and whether money ever went to it. | Coingecko wallet transfers (30 days) |
 | **NFT Check** | What are my NFTs worth at today's floor, and which ones are phishing airdrops? Liquidity-position NFTs are kept apart so they're never mistaken for spam. | Coingecko NFT collections and floor prices; Helius DAS `getAssetsByOwner` |
-| **Token Safety Check** | Is this token safe to touch? Mint and freeze authority (read on-chain), holder concentration, real liquidity, pool age, buy/sell pressure and a live sell test. | Coingecko token info, holders, pools; Solana RPC; Jupiter |
+| **Token Safety Check** | Is this token safe to touch? Mint and freeze authority and Token-2022 powers (permanent delegate, transfer fees and hooks, pausing) read on-chain, holder concentration, real liquidity, pool age, buy/sell pressure and a live sell test. Tokens with a known issuer (USDC, USDT, PYUSD, LSTs, cbBTC) get context instead of a false alarm. | Coingecko token info, holders, pools; Solana RPC; Jupiter |
 | **Can I Sell?** | What would a sale of any size really return, and how big a sale can the market take? | Jupiter quotes ladder, Coingecko price |
 | **Who's Buying?** | Who bought and sold a token in the last 24 hours, by trade size, and are whales or top holders accumulating or distributing? | Coingecko token trades, top holders |
 | **Solana Pulse** | What's trending on Solana right now, with a safety check on every hot pool, plus today's biggest movers | Coingecko trending pools, global market, coins markets; authorities checked on-chain |
@@ -34,6 +36,30 @@ Built for the Long Tail hackathon (Coingecko API × Superteam). Every price, poo
 | ![Staking Yield](.github/screenshots/staking-yield.png) | ![If I Had Bought, DCA mode](.github/screenshots/if-i-had-bought.png) |
 | ![Impermanent Loss](.github/screenshots/impermanent-loss.png) | ![Payment Request](.github/screenshots/payment-request.png) |
 | ![New Pools Radar](.github/screenshots/new-pools.png) | ![Tokenized Stocks](.github/screenshots/tokenized-stocks.png) |
+
+## How Coingecko API is used
+
+Coingecko is the data layer for all sixteen tools. The browser never sees the key: every call goes through `/api/cg`, which allowlists each path (`src/lib/cg-server.ts`), caches each route with its own TTL and rate-limits per IP.
+
+| Coingecko data | Endpoints | Used by |
+| --- | --- | --- |
+| On-chain token data | `onchain/networks/solana/tokens/{address}` and its `/info`, `/top_holders`, `/holders_chart`, `/pools`, `/trades`; `tokens/multi`; `onchain/simple/.../token_price` | Token Safety Check, Who's Buying?, Can I Sell?, Converter, Cleanup |
+| Pools | `onchain/networks/solana/pools/{address}`, `/ohlcv/{day,hour,minute}`, `trending_pools`, `onchain/pools/megafilter`, `onchain/search/pools` | Impermanent Loss, If I Had Bought…, Solana Pulse, New Pools Radar, token search |
+| Wallets | `onchain/wallets/{address}/balances` and `/pnl`; `onchain/networks/solana/wallets/{address}/transfers` | Wallet X-Ray and its loss report, Solana Wrapped, Address Poisoning, Cleanup |
+| Market data | `coins/markets`, `coins/{id}/market_chart` and `/range`, `simple/price`, `global` | If I Had Bought… (and DCA), Pulse movers, Staking Yield prices |
+| Currencies | `exchange_rates` | Converter, Payment Request, loss report |
+| NFTs | `nfts/list`, `nfts/{id}` | NFT Check |
+| Tokenized assets | `rwas/*` | Tokenized Stocks |
+
+Coingecko's numbers are cross-checked where it matters: Token Safety Check measures real depth with a live sell quote when a pool's reported liquidity is overstated, and Staking Yield flags LST prices that drift from the SOL actually backing them.
+
+## How Solana is used
+
+- **Reads:** mint and freeze authority and Token-2022 extensions straight from mint accounts; token accounts for Cleanup; pool accounts decoded for each pool's real fee (Orca Whirlpool, Raydium CLMM/CPMM, Meteora DLMM); SPL stake pool accounts decoded to measure each LST's yield epoch by epoch; DAS `getAssetsByOwner` for NFTs.
+- **Writes:** Wallet Cleanup builds close, burn, unwrap and Jupiter sell transactions. Every one is simulated before you sign, and you get back the account rent (about 0.002 SOL per account).
+- **Solana Pay:** Payment Request makes a Solana Pay QR priced in your local currency and confirms the payment on-chain by itself.
+- **Jupiter:** live sell quotes measure whether a token can really be sold, and at what loss.
+- **Security:** Address Poisoning compares the start and end of every address in a wallet's transfers to find look-alikes planted to catch your next copy-paste.
 
 ## Measured, not guessed
 
@@ -54,7 +80,7 @@ Cleanup can burn tokens, so it is built defensively:
 
 ## Run it
 
-Requires Node 20.9+.
+The quickest way to try it is the live site, [tailkit.site](https://tailkit.site). To run your own copy you need Node 20.9+ and the two keys below.
 
 ```bash
 npm install
@@ -64,8 +90,8 @@ npm run dev
 
 | Variable | Purpose |
 | --- | --- |
-| `COINGECKO_API_KEY` | Coingecko Pro key. Server-side only: the browser calls `/api/cg/*`, which allowlists paths, caches and rate-limits. |
-| `SOLANA_RPC_URL` | Mainnet RPC (Helius or similar). Server-side only: the browser calls `/api/rpc`, which allowlists methods. |
+| `COINGECKO_API_KEY` | Coingecko **Pro or Analyst** key; a free Demo key won't work, because the proxy calls `pro-api.coingecko.com`. Wallet balances, P&L and transfers, top holders, the megafilter and RWA endpoints need the Analyst tier. Server-side only: the browser calls `/api/cg/*`, which allowlists paths, caches and rate-limits. |
+| `SOLANA_RPC_URL` | Mainnet RPC that supports the DAS API (Helius, for example). NFT Check needs DAS `getAssetsByOwner`; the public `api.mainnet-beta` endpoint returns no NFTs. Server-side only: the browser calls `/api/rpc`, which allowlists methods. |
 | `NEXT_PUBLIC_SITE_URL` | Public URL for canonical links, sitemap and social cards. Production builds default to `https://tailkit.site`. |
 
 ```bash
@@ -100,7 +126,7 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Verification
 
-Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 101 unit tests and CI on every push.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 115 unit tests and CI on every push.
 
 ## Known limits
 

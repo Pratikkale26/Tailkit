@@ -1,6 +1,9 @@
 import { credibleLiquidity, isSuspiciousPool, type HolderPoint, type Pool, type TokenInfo, type TokenSummary } from "./onchain";
+import type { MintFlags } from "./authority";
+import { knownIssuer, type KnownIssuer } from "./known-tokens";
 
-export type CheckStatus = "pass" | "warn" | "fail" | "unknown";
+/** "info" is a fact worth knowing that doesn't count toward the verdict. */
+export type CheckStatus = "pass" | "warn" | "fail" | "info" | "unknown";
 export type Check = { id: string; label: string; status: CheckStatus; detail: string; weight: number };
 export type Verdict = { level: "low" | "medium" | "high" | "unknown"; reasons: Check[]; checks: Check[] };
 
@@ -13,6 +16,10 @@ export type ExitTest = { sizeUsd: number; ok: true; receivedUsd: number; loss: n
 export function runChecks(input: {
   token?: TokenSummary;
   info?: TokenInfo;
+  /** The token's mint address, used to recognise tokens with a known issuer. Defaults to token.address. */
+  mint?: string;
+  /** Mint account read from the chain, including Token-2022 extensions. */
+  chain?: MintFlags;
   pools?: Pool[];
   holders?: HolderPoint[];
   /** Live sell quote for a small amount ($500): can you get out at all? */
@@ -21,9 +28,11 @@ export function runChecks(input: {
   depth?: ExitTest;
   now?: number;
 }): Check[] {
-  const { token, info, pools, holders, exit, depth } = input;
+  const { token, info, pools, holders, exit, depth, chain } = input;
   const now = input.now ?? Date.now();
   const checks: Check[] = [];
+  const known = knownIssuer(input.mint ?? token?.address);
+  const sym = token?.symbol ?? "this token";
 
   // 1. Mint authority
   if (info) {
@@ -31,7 +40,9 @@ export function runChecks(input: {
       info.mintAuthority === "no"
         ? { id: "mint", label: "Supply is fixed", status: "pass", detail: "Mint authority is revoked, so nobody can create more tokens.", weight: 3 }
         : info.mintAuthority === "yes"
-          ? { id: "mint", label: "Creator can print more tokens", status: "fail", detail: "Mint authority is still active. The creator can mint new supply at any time and dilute every holder.", weight: 3 }
+          ? known
+            ? { id: "mint", label: knownMintLabel(known), status: "info", detail: knownMintDetail(known, sym), weight: 3 }
+            : { id: "mint", label: "Creator can print more tokens", status: "fail", detail: "Mint authority is still active. The creator can mint new supply at any time and dilute every holder.", weight: 3 }
           : { id: "mint", label: "Mint authority unknown", status: "unknown", detail: "Coingecko couldn't determine whether new tokens can be minted.", weight: 3 },
     );
     // 2. Freeze authority
@@ -39,7 +50,9 @@ export function runChecks(input: {
       info.freezeAuthority === "no"
         ? { id: "freeze", label: "Your tokens can't be frozen", status: "pass", detail: "Freeze authority is revoked.", weight: 3 }
         : info.freezeAuthority === "yes"
-          ? { id: "freeze", label: "Creator can freeze your tokens", status: "fail", detail: "Freeze authority is active. The creator can stop any wallet from selling or moving the token.", weight: 3 }
+          ? known
+            ? { id: "freeze", label: `${cap(known.issuer)} can freeze accounts`, status: "info", detail: knownFreezeDetail(known, sym), weight: 3 }
+            : { id: "freeze", label: "Creator can freeze your tokens", status: "fail", detail: "Freeze authority is active. The creator can stop any wallet from selling or moving the token.", weight: 3 }
           : { id: "freeze", label: "Freeze authority unknown", status: "unknown", detail: "Coingecko couldn't determine whether accounts can be frozen.", weight: 3 },
     );
     // 3. Honeypot
@@ -50,13 +63,17 @@ export function runChecks(input: {
     // 4. Concentration
     if (info.distribution) {
       const t = info.distribution.top10;
-      checks.push({
-        id: "concentration",
-        label: t > 75 ? "A few wallets own most of it" : t > 50 ? "Ownership is fairly concentrated" : "Ownership is spread out",
-        status: t > 75 ? "fail" : t > 50 ? "warn" : "pass",
-        detail: `The top 10 holders own ${fmtPct(t)} of the supply. This can include liquidity pools and exchanges, so check the holder list below.`,
-        weight: 2,
-      });
+      checks.push(
+        known && t > 50
+          ? { id: "concentration", label: "Held mostly by a few large wallets", status: "info", detail: `The top 10 holders own ${fmtPct(t)} of the supply. For a token issued by ${known.issuer}, these are usually its treasury, exchanges and lending pools rather than insiders who could dump.`, weight: 2 }
+          : {
+              id: "concentration",
+              label: t > 75 ? "A few wallets own most of it" : t > 50 ? "Ownership is fairly concentrated" : "Ownership is spread out",
+              status: t > 75 ? "fail" : t > 50 ? "warn" : "pass",
+              detail: `The top 10 holders own ${fmtPct(t)} of the supply. This can include liquidity pools and exchanges, so check the holder list below.`,
+              weight: 2,
+            },
+      );
     }
     // 5. Developer holding
     if (info.developerHoldingPct != null) {
@@ -81,6 +98,8 @@ export function runChecks(input: {
       });
     }
   }
+
+  if (chain) checks.push(...extensionChecks(chain, known, sym));
 
   // 7. Liquidity depth
   // Count only pools with believable reserves; Coingecko's token total includes overstated ones.
@@ -200,4 +219,62 @@ export function verdict(checks: Check[]): Verdict {
   const warns = checks.filter((c) => c.status === "warn").sort((a, b) => b.weight - a.weight);
   const level = fails.length ? "high" : warns.length >= 2 || warns.some((w) => w.weight >= 2) ? "medium" : "low";
   return { level, reasons: [...fails, ...warns].slice(0, 3), checks };
+}
+
+const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+const shortKey = (k: string) => `${k.slice(0, 4)}…${k.slice(-4)}`;
+
+function knownMintLabel(k: KnownIssuer) {
+  return k.kind === "lst" ? "Supply follows SOL deposits" : `${cap(k.issuer)} controls supply`;
+}
+
+function knownMintDetail(k: KnownIssuer, sym: string) {
+  switch (k.kind) {
+    case "stablecoin":
+      return `${k.issuer} mints ${sym} when dollars are deposited and burns it when they're redeemed. That's how a regulated stablecoin works, not a rug risk.`;
+    case "lst":
+      return `New ${sym} is only minted when someone deposits SOL into ${k.issuer === "its stake pool" ? "its stake pool" : `${k.issuer}'s stake pool`}, and burned when SOL is withdrawn. Every liquid staking token works this way.`;
+    case "wrapped":
+      return `${k.issuer} mints ${sym} when the original asset is locked with it and burns it when that asset is withdrawn. Your ${sym} is only as good as ${k.issuer}'s custody.`;
+    case "pool":
+      return `${k.issuer}'s program mints ${sym} when liquidity is added and burns it when liquidity is removed.`;
+  }
+}
+
+function knownFreezeDetail(k: KnownIssuer, sym: string) {
+  return k.kind === "stablecoin"
+    ? `${k.issuer} can freeze any ${sym} account, for example to comply with sanctions. Normal for a regulated stablecoin, but it means your ${sym} isn't censorship-resistant.`
+    : `${cap(k.issuer)} holds the freeze authority, so it can stop a wallet from moving ${sym}. Expected for a token with a known issuer, but it's a power they keep.`;
+}
+
+/** Token-2022 extensions that change what holders can do. Known issuers get context instead of a red flag. */
+export function extensionChecks(chain: MintFlags, known: KnownIssuer | undefined, sym = "this token"): Check[] {
+  const out: Check[] = [];
+  const who = known ? cap(known.issuer) : "The creator";
+  if (chain.permanentDelegate)
+    out.push(
+      known
+        ? { id: "delegate", label: `${who} can move tokens from any wallet`, status: "info", detail: `${sym} has a permanent delegate held by ${known.issuer}. It can move or burn ${sym} in any wallet without the holder's signature, a compliance power regulated issuers keep.`, weight: 3 }
+        : { id: "delegate", label: "Creator can take your tokens", status: "fail", detail: `This Token-2022 mint has a permanent delegate (${shortKey(chain.permanentDelegate)}). It can move or burn tokens in any holder's wallet without their signature.`, weight: 3 },
+    );
+  if (chain.nonTransferable) out.push({ id: "nontransferable", label: "Can't be sent or sold", status: "fail", detail: "This token is non-transferable. Once you hold it you can't send or sell it.", weight: 3 });
+  if (chain.defaultFrozen)
+    out.push({ id: "default-frozen", label: "New holders start frozen", status: known ? "info" : "fail", detail: `Accounts that receive ${sym} are frozen until ${known ? known.issuer : "the creator"} unfreezes them, so you may not be able to move or sell it.`, weight: 3 });
+  if (chain.pausable)
+    out.push(
+      chain.pausable.paused
+        ? { id: "paused", label: "Transfers are paused", status: "fail", detail: `${who} has paused all transfers of ${sym}. Nobody can sell it right now.`, weight: 3 }
+        : { id: "paused", label: `${who} can pause all transfers`, status: known ? "info" : "warn", detail: `${who} can stop every transfer of ${sym} at any time, which would block selling.`, weight: 2 },
+    );
+  const fee = chain.transferFee;
+  if (fee && fee.bps > 0)
+    out.push({ id: "transfer-fee", label: `Every transfer pays a ${fmtPct(fee.bps / 100)} fee`, status: known ? "info" : fee.bps >= 1000 ? "fail" : "warn", detail: `The token takes ${fmtPct(fee.bps / 100)} of every transfer, including when you buy or sell${fee.changeable ? `, and ${known ? known.issuer : "the creator"} can change the rate` : ""}.`, weight: 2 });
+  else if (fee?.changeable)
+    out.push({ id: "transfer-fee", label: `${who} can add a transfer fee`, status: known ? "info" : "warn", detail: `There's no fee today, but ${known ? known.issuer : "the creator"} can switch one on for every transfer of ${sym}.`, weight: 1 });
+  const hook = chain.transferHook;
+  if (hook?.program)
+    out.push({ id: "transfer-hook", label: known ? `Transfers run ${known.issuer}'s program` : "Transfers run the creator's program", status: known ? "info" : "warn", detail: `Every transfer of ${sym} calls program ${shortKey(hook.program)}. That program can block or tax sales.`, weight: 2 });
+  else if (hook?.changeable)
+    out.push({ id: "transfer-hook", label: `${who} can add transfer rules`, status: known ? "info" : "warn", detail: `No transfer program is set today, but ${known ? known.issuer : "the creator"} can attach one that runs on every transfer and could block sales.`, weight: 1 });
+  return out;
 }
