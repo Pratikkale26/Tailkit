@@ -23,6 +23,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "address-poisoning": dynamic(() => import("./address-poisoning/Tool"), { loading }),
   "nft-check": dynamic(() => import("./nft-check/Tool"), { loading }),
   pulse: dynamic(() => import("./pulse/Tool"), { loading }),
+  "cash-out": dynamic(() => import("./cash-out/Tool"), { loading }),
   "payment-request": dynamic(() => import("./payment-request/Tool"), { loading }),
 };
 

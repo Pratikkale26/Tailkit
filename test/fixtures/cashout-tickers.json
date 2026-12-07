@@ -1,0 +1,162 @@
+[
+ {
+  "base": "USDT",
+  "target": "BRL",
+  "coin_id": "tether",
+  "last": 5.5727,
+  "bid_ask_spread_percentage": 0.376061,
+  "cost_to_move_down_usd": 26.578229825347066,
+  "last_traded_at": "2026-12-01T22:36:02+00:00",
+  "is_stale": true,
+  "is_anomaly": false,
+  "trade_url": null,
+  "market": {
+   "name": "Bitso",
+   "identifier": "bitso"
+  }
+ },
+ {
+  "base": "USDT",
+  "target": "EUR",
+  "coin_id": "tether",
+  "last": 0.9205,
+  "bid_ask_spread_percentage": 0.01086,
+  "cost_to_move_down_usd": 3401686.2069668365,
+  "last_traded_at": "2026-12-07T17:34:31+00:00",
+  "is_stale": false,
+  "is_anomaly": false,
+  "trade_url": "https://www.bybit.com/trade/spot/USDT/EUR",
+  "market": {
+   "name": "Bybit",
+   "identifier": "bybit_spot"
+  }
+ },
+ {
+  "base": "USDT",
+  "target": "INR",
+  "coin_id": "tether",
+  "last": 103.18,
+  "bid_ask_spread_percentage": -800.0,
+  "cost_to_move_down_usd": 14.170177577990973,
+  "last_traded_at": "2026-12-07T17:34:56+00:00",
+  "is_stale": false,
+  "is_anomaly": false,
+  "trade_url": "https://coindcx.com/trade/USDTINR",
+  "market": {
+   "name": "CoinDCX",
+   "identifier": "coindcx"
+  }
+ },
+ {
+  "base": "USDT",
+  "target": "IDR",
+  "coin_id": "tether",
+  "last": 18421.0,
+  "bid_ask_spread_percentage": null,
+  "cost_to_move_down_usd": 0.0,
+  "last_traded_at": "2026-12-07T17:34:57+00:00",
+  "is_stale": false,
+  "is_anomaly": false,
+  "trade_url": "https://indodax.com/market/usdtidr",
+  "market": {
+   "name": "Indodax",
+   "identifier": "indodax"
+  }
+ },
+ {
+  "base": "USDT",
+  "target": "EUR",
+  "coin_id": "tether",
+  "last": 0.9208,
+  "bid_ask_spread_percentage": 0.010858,
+  "cost_to_move_down_usd": 4219326.8297397075,
+  "last_traded_at": "2026-12-07T17:34:31+00:00",
+  "is_stale": false,
+  "is_anomaly": false,
+  "trade_url": "https://pro.kraken.com/app/trade/USDT-EUR",
+  "market": {
+   "name": "Kraken",
+   "identifier": "kraken"
+  }
+ },
+ {
+  "base": "SOL",
+  "target": "NGN",
+  "coin_id": "solana",
+  "last": 87859.0,
+  "bid_ask_spread_percentage": 6.111614,
+  "cost_to_move_down_usd": 0.0,
+  "last_traded_at": "2026-12-07T16:45:28+00:00",
+  "is_stale": false,
+  "is_anomaly": true,
+  "trade_url": "https://www.luno.com/trade/SOLNGN",
+  "market": {
+   "name": "Luno",
+   "identifier": "luno"
+  }
+ },
+ {
+  "base": "USDT",
+  "target": "NGN",
+  "coin_id": "tether",
+  "last": 1464.58,
+  "bid_ask_spread_percentage": 0.160201,
+  "cost_to_move_down_usd": 77235.53693917149,
+  "last_traded_at": "2026-12-07T17:34:29+00:00",
+  "is_stale": false,
+  "is_anomaly": false,
+  "trade_url": "https://www.luno.com/trade/USDTNGN",
+  "market": {
+   "name": "Luno",
+   "identifier": "luno"
+  }
+ },
+ {
+  "base": "SOL",
+  "target": "INR",
+  "coin_id": "solana",
+  "last": 6317.05,
+  "bid_ask_spread_percentage": 1.025064,
+  "cost_to_move_down_usd": 180.1977901209059,
+  "last_traded_at": "2026-12-07T17:24:10+00:00",
+  "is_stale": false,
+  "is_anomaly": true,
+  "trade_url": null,
+  "market": {
+   "name": "WazirX",
+   "identifier": "wazirx"
+  }
+ },
+ {
+  "base": "USDC",
+  "target": "INR",
+  "coin_id": "usd-coin",
+  "last": 102.44,
+  "bid_ask_spread_percentage": 2.102647,
+  "cost_to_move_down_usd": 1119.3303760726308,
+  "last_traded_at": "2026-12-07T17:14:31+00:00",
+  "is_stale": false,
+  "is_anomaly": false,
+  "trade_url": null,
+  "market": {
+   "name": "WazirX",
+   "identifier": "wazirx"
+  }
+ },
+ {
+  "base": "USDT",
+  "target": "INR",
+  "coin_id": "tether",
+  "last": 102.44,
+  "bid_ask_spread_percentage": 1.24879,
+  "cost_to_move_down_usd": 20063.37769907374,
+  "last_traded_at": "2026-12-07T17:34:30+00:00",
+  "is_stale": false,
+  "is_anomaly": false,
+  "trade_url": null,
+  "market": {
+   "name": "WazirX",
+   "identifier": "wazirx"
+  }
+ }
+]

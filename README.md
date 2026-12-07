@@ -27,6 +27,7 @@ Built from scratch for the Long Tail hackathon (Coingecko API × Superteam), Con
 | **Impermanent Loss** | What did providing liquidity in a real pool cost me versus holding, after the pool's actual fees? | Coingecko pool OHLCV; fee tier decoded from the pool account on-chain |
 | **New Pools Radar** | New Solana pools, with the obvious risks filtered out | Coingecko megafilter; mint and freeze authority checked on-chain |
 | **Tokenized Stocks** | Tokenized stocks on Solana against their real-world price: premium, discount and liquidity | Coingecko RWA endpoints |
+| **Cash Out Rate** | What will my USDC, USDT or SOL actually fetch in my currency, and where? Local exchange prices against the official rate, best first, with stale and broken order books left out, and whether swapping to another stablecoin on Solana first pays more. In India, Nigeria and Argentina local markets pay 8–10% above the official rate. | Coingecko per-exchange tickers with order-book depth, simple price; Jupiter quotes |
 | **Payment Request** | A Solana Pay QR priced in your own currency that confirms itself when paid | Coingecko exchange rates, Solana RPC |
 
 | | |
@@ -39,7 +40,7 @@ Built from scratch for the Long Tail hackathon (Coingecko API × Superteam), Con
 
 ## How Coingecko API is used
 
-Coingecko is the data layer for all sixteen tools. The browser never sees the key: every call goes through `/api/cg`, which allowlists each path (`src/lib/cg-server.ts`), caches each route with its own TTL and rate-limits per IP.
+Coingecko is the data layer for all seventeen tools. The browser never sees the key: every call goes through `/api/cg`, which allowlists each path (`src/lib/cg-server.ts`), caches each route with its own TTL and rate-limits per IP.
 
 | Coingecko data | Endpoints | Used by |
 | --- | --- | --- |
@@ -48,6 +49,7 @@ Coingecko is the data layer for all sixteen tools. The browser never sees the ke
 | Wallets | `onchain/wallets/{address}/balances` and `/pnl`; `onchain/networks/solana/wallets/{address}/transfers` | Wallet X-Ray and its loss report, Solana Wrapped, Address Poisoning, Cleanup |
 | Market data | `coins/markets`, `coins/{id}/market_chart` and `/range`, `simple/price`, `global` | If I Had Bought… (and DCA), Pulse movers, Staking Yield prices |
 | Currencies | `exchange_rates` | Converter, Payment Request, loss report |
+| Exchange markets | `coins/{tether,usd-coin,solana}/tickers` with `exchange_ids` and `depth=true` (last price, bid-ask spread, 2% depth, staleness) | Cash Out Rate |
 | NFTs | `nfts/list`, `nfts/{id}` | NFT Check |
 | Tokenized assets | `rwas/*` | Tokenized Stocks |
 
@@ -58,7 +60,7 @@ Coingecko's numbers are cross-checked where it matters: Token Safety Check measu
 - **Reads:** mint and freeze authority and Token-2022 extensions straight from mint accounts; token accounts for Cleanup; pool accounts decoded for each pool's real fee (Orca Whirlpool, Raydium CLMM/CPMM, Meteora DLMM); SPL stake pool accounts decoded to measure each LST's yield epoch by epoch; DAS `getAssetsByOwner` for NFTs.
 - **Writes:** Wallet Cleanup builds close, burn, unwrap and Jupiter sell transactions. Every one is simulated before you sign, and you get back the account rent (about 0.002 SOL per account).
 - **Solana Pay:** Payment Request makes a Solana Pay QR priced in your local currency and confirms the payment on-chain by itself.
-- **Jupiter:** live sell quotes measure whether a token can really be sold, and at what loss.
+- **Jupiter:** live sell quotes measure whether a token can really be sold, and at what loss. Cash Out Rate quotes the on-chain swap between SOL, USDC and USDT to find which coin to send to a local exchange.
 - **Security:** Address Poisoning compares the start and end of every address in a wallet's transfers to find look-alikes planted to catch your next copy-paste.
 
 ## Measured, not guessed
@@ -126,7 +128,7 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Verification
 
-Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 124 unit tests and CI on every push.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 133 unit tests and CI on every push.
 
 ## Known limits
 

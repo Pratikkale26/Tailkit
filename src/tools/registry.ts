@@ -5,7 +5,7 @@ export const CATEGORIES: { id: Category; label: string; blurb: string }[] = [
   { id: "tokens", label: "Tokens", blurb: "Check a token before you buy or sell it" },
   { id: "markets", label: "Markets", blurb: "Live views across Solana markets" },
   { id: "calculators", label: "Calculators", blurb: "Answers to the maths questions traders ask" },
-  { id: "payments", label: "Payments", blurb: "Get paid in crypto, priced in your currency" },
+  { id: "payments", label: "Payments", blurb: "Get paid in crypto and cash out in your currency" },
 ];
 
 export type ToolMeta = {
@@ -171,6 +171,16 @@ export const TOOLS: ToolMeta[] = [
     category: "markets",
     icon: "Landmark",
     keywords: ["xstocks", "rwa", "stocks", "nvda", "tsla", "premium", "etf"],
+  },
+  {
+    slug: "cash-out",
+    title: "Cash Out Rate",
+    job: "What your USDC, USDT or SOL really fetches in your currency, and where",
+    description:
+      "Compare what local exchanges actually pay for USDC, USDT or SOL in your currency with the official rate, best first, including whether swapping on Solana first gets you more.",
+    category: "payments",
+    icon: "Banknote",
+    keywords: ["cash out", "off-ramp", "sell usdc", "usdt inr", "p2p rate", "inr", "ngn", "ars", "exchange rate", "withdraw"],
   },
   {
     slug: "payment-request",

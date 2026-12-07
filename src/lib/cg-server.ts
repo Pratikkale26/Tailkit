@@ -15,6 +15,8 @@ const ROUTES: { re: RegExp; ttl: number }[] = [
   { re: /^coins\/(?!list$|markets$)[a-z0-9-]+$/, ttl: 300 },
   { re: /^coins\/markets$/, ttl: 120 },
   { re: /^coins\/[a-z0-9-]+\/market_chart(\/range)?$/, ttl: 3600 },
+  // Cash Out Rate: local-currency markets for the three coins it sells.
+  { re: /^coins\/(tether|usd-coin|solana)\/tickers$/, ttl: 120 },
   { re: new RegExp(`^onchain/simple/networks/solana/token_price/${ADDR}(,${ADDR})*$`), ttl: 30 },
   { re: new RegExp(`^onchain/networks/solana/tokens/${ADDR}$`), ttl: 60 },
   { re: new RegExp(`^onchain/networks/solana/tokens/multi/${ADDR}(,${ADDR}){0,49}$`), ttl: 300 },

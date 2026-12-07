@@ -10,6 +10,10 @@ import { SOL_MINT, cg, isSolAddress, num, pct } from "@/lib/cg";
 import { getToken } from "@/lib/onchain";
 import { getDailyPrices } from "@/lib/history";
 import { POPULAR, getFiats, money } from "@/lib/fx";
+import { COINS, MARKETS, type CashCoin } from "@/lib/cashout";
+
+/** Mints that Cash Out Rate can price on local exchanges. */
+const CASH_COIN: Record<string, CashCoin> = Object.fromEntries((Object.keys(COINS) as CashCoin[]).map((c) => [COINS[c].mint, c]));
 
 type PriceResp = { data: { attributes: { token_prices: Record<string, string>; h24_price_change_percentage?: Record<string, string> } } };
 
@@ -200,6 +204,16 @@ export default function Converter() {
               </ul>
             </Panel>
           </div>
+
+          {CASH_COIN[token] && MARKETS[cur] && (
+            <p className="text-[13px] text-ink-2">
+              This is the official rate. Selling for cash? Local exchanges can pay more or less:{" "}
+              <Link href={`/tools/cash-out?coin=${CASH_COIN[token]}&cur=${cur}${validAmount && toFiat ? `&amount=${amount}` : ""}`} className="font-medium text-ink underline underline-offset-2">
+                see the Cash Out Rate
+              </Link>
+              .
+            </p>
+          )}
 
           <ShowData
             sources={[
