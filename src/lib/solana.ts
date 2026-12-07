@@ -24,17 +24,50 @@ export type TokenAccount = {
   withheldFees: bigint;
   /** Token-2022 accounts whose extensions we don't know how to close safely. */
   blockingExtensions: string[];
+  /** Another address allowed to move up to `delegatedRaw` of this account's tokens (SPL Approve). */
+  delegate?: string;
+  delegatedRaw?: bigint;
+  /** Set when someone other than the owner may close the account (and keep its rent). */
+  closeAuthority?: string;
 };
 
-type ParsedInfo = {
+export type ParsedInfo = {
   mint: string;
+  owner?: string;
   state: string;
+  delegate?: string;
+  delegatedAmount?: { amount: string };
+  closeAuthority?: string;
   tokenAmount: { amount: string; decimals: number; uiAmount: number | null };
   extensions?: { extension: string; state?: Record<string, unknown> }[];
 };
 
 // Extensions that don't stop a CloseAccount once the balance is zero.
 const HARMLESS_EXTENSIONS = new Set(["immutableOwner", "transferFeeAmount", "memoTransfer", "cpiGuard", "nonTransferableAccount", "transferHookAccount", "pausableAccount"]);
+
+/** One jsonParsed SPL Token / Token-2022 account. */
+export function parseAccount(pubkey: string, lamports: number, info: ParsedInfo, program: TokenAccount["program"]): TokenAccount {
+  let withheld = BigInt(0);
+  const blocking: string[] = [];
+  for (const ext of info.extensions ?? []) {
+    if (ext.extension === "transferFeeAmount") withheld = BigInt(String(ext.state?.withheldAmount ?? 0));
+    else if (!HARMLESS_EXTENSIONS.has(ext.extension)) blocking.push(ext.extension);
+  }
+  return {
+    pubkey,
+    mint: info.mint,
+    program,
+    amountRaw: BigInt(info.tokenAmount.amount),
+    decimals: info.tokenAmount.decimals,
+    uiAmount: info.tokenAmount.uiAmount ?? 0,
+    lamports,
+    frozen: info.state === "frozen",
+    withheldFees: withheld,
+    blockingExtensions: blocking,
+    ...(info.delegate ? { delegate: info.delegate, delegatedRaw: BigInt(info.delegatedAmount?.amount ?? "0") } : {}),
+    ...(info.closeAuthority && info.closeAuthority !== info.owner ? { closeAuthority: info.closeAuthority } : {}),
+  };
+}
 
 export async function getTokenAccounts(connection: Connection, owner: PublicKey): Promise<TokenAccount[]> {
   const out: TokenAccount[] = [];
@@ -47,24 +80,7 @@ export async function getTokenAccounts(connection: Connection, owner: PublicKey)
       const data = account.data as { parsed?: { info?: ParsedInfo } };
       const info = data.parsed?.info;
       if (!info) continue;
-      let withheld = BigInt(0);
-      const blocking: string[] = [];
-      for (const ext of info.extensions ?? []) {
-        if (ext.extension === "transferFeeAmount") withheld = BigInt(String(ext.state?.withheldAmount ?? 0));
-        else if (!HARMLESS_EXTENSIONS.has(ext.extension)) blocking.push(ext.extension);
-      }
-      out.push({
-        pubkey: pubkey.toBase58(),
-        mint: info.mint,
-        program,
-        amountRaw: BigInt(info.tokenAmount.amount),
-        decimals: info.tokenAmount.decimals,
-        uiAmount: info.tokenAmount.uiAmount ?? 0,
-        lamports: account.lamports,
-        frozen: info.state === "frozen",
-        withheldFees: withheld,
-        blockingExtensions: blocking,
-      });
+      out.push(parseAccount(pubkey.toBase58(), account.lamports, info, program));
     }
   }
   return out;

@@ -66,6 +66,17 @@ export const TOOLS: ToolMeta[] = [
     keywords: ["address poisoning", "look-alike", "scam", "dust", "phishing", "fake address", "transfer", "security"],
   },
   {
+    slug: "token-approvals",
+    title: "Token Approvals",
+    job: "See who else can move tokens out of your wallet, and revoke them in one click",
+    description:
+      "Old trading bots, limit orders and drainer sites can keep permission to move your tokens long after you've forgotten them. Find every token approval in a Solana wallet, see what it could take at today's prices, and revoke them in one transaction.",
+    category: "wallet",
+    icon: "KeyRound",
+    wallet: "optional",
+    keywords: ["revoke", "approval", "allowance", "delegate", "drainer", "permission", "security", "unlimited"],
+  },
+  {
     slug: "nft-check",
     title: "NFT Check",
     job: "What your NFTs are worth at floor, and which ones are scam airdrops",

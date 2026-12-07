@@ -7,13 +7,13 @@ import { getQuote, getSwapTx } from "./jupiter";
 export type RowStatus = { state: "pending" | "working" | "done" | "failed" | "skipped"; signature?: string; error?: string; soldForLamports?: number; closed?: boolean };
 export type Progress = { phase: string; statuses: Record<string, RowStatus> };
 
-type Signer = {
+export type Signer = {
   publicKey: PublicKey;
   signAllTransactions?: <T extends VersionedTransaction>(txs: T[]) => Promise<T[]>;
   signTransaction?: <T extends VersionedTransaction>(tx: T) => Promise<T>;
 };
 
-async function signMany(w: Signer, txs: VersionedTransaction[]) {
+export async function signMany(w: Signer, txs: VersionedTransaction[]) {
   if (w.signAllTransactions) return w.signAllTransactions(txs);
   if (!w.signTransaction) throw new Error("This wallet can't sign transactions");
   const out: VersionedTransaction[] = [];
@@ -21,7 +21,7 @@ async function signMany(w: Signer, txs: VersionedTransaction[]) {
   return out;
 }
 
-async function simulateOk(connection: Connection, tx: VersionedTransaction) {
+export async function simulateOk(connection: Connection, tx: VersionedTransaction) {
   const sim = await connection.simulateTransaction(tx, { sigVerify: false, replaceRecentBlockhash: true });
   if (sim.value.err) {
     const log = sim.value.logs?.slice(-3).join(" ") ?? "";
@@ -149,8 +149,9 @@ export async function executePlan(opts: {
   return statuses;
 }
 
-function msg(e: unknown) {
+export function msg(e: unknown) {
   const m = e instanceof Error ? e.message : String(e);
   if (/User rejected|rejected the request/i.test(m)) return "You declined in your wallet.";
+  if (/InvalidAccountForFee|insufficient (funds|lamports) for fee|^Simulation failed: "AccountNotFound"/i.test(m)) return "This wallet has no SOL to pay the network fee. Send it a little SOL (0.001 is plenty) and try again.";
   return m.length > 200 ? `${m.slice(0, 200)}…` : m;
 }

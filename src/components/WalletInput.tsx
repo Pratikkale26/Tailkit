@@ -11,6 +11,8 @@ import { isSolAddress, short } from "@/lib/cg";
 export const SAMPLE_WALLETS = {
   trader: { label: "an active trader", address: "DQ1hRWB9vxw26eTMkQqxDohskhzqhNER8twP21bfQcH2" },
   collector: { label: "an NFT collector", address: "CxBhuJwhVgNMc7yjnRx3XFAsTnnbYDc2bhAGSaLBjNqZ" },
+  // A keypair wallet untouched since Sep 2025 that still lets an ordinary wallet move its JUP, and any USDC or USDT it receives.
+  forgotten: { label: "a dormant trader", address: "8ADf5NWxTfAoJUnSRbRbQGnxg3eUidP2RLh9cJctkoNq" },
 } as const;
 
 type Sample = (typeof SAMPLE_WALLETS)[keyof typeof SAMPLE_WALLETS];

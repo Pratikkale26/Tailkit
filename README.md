@@ -16,6 +16,7 @@ Built from scratch for the Long Tail hackathon (Coingecko API × Superteam), Con
 | **Wallet X-Ray** | What does this wallet hold, what could I actually cash out, which tokens died, and what are my losses? Exports a loss report as PDF and CSV. | Coingecko wallet balances and P&L, live Jupiter quotes |
 | **Solana Wrapped** | My year on Solana: active days, busiest month, most-moved tokens, best and worst trades, scams dodged, and a share card for X | Coingecko wallet transfers (a year, in 30-day windows) and wallet P&L; card drawn with `next/og` |
 | **Address Poisoning** | Has someone planted a look-alike address in my history to catch my next transfer? Shows the fake next to the real address with the copied characters highlighted, how fast it struck, and whether money ever went to it. | Coingecko wallet transfers (30 days) |
+| **Token Approvals** | Who else can move tokens out of my wallet? Every token approval (SPL delegate) with what it could take at today's prices, whether an ordinary wallet or an app's program holds it, unlimited ones flagged, and one-click revoke in a single simulated transaction. Staked or listed NFTs and foreign close authorities are explained, not touched. | Solana RPC token accounts (`delegate`, `delegatedAmount`, `closeAuthority`); Coingecko onchain token prices |
 | **NFT Check** | What are my NFTs worth at today's floor, and which ones are phishing airdrops? Liquidity-position NFTs are kept apart so they're never mistaken for spam. | Coingecko NFT collections and floor prices; Helius DAS `getAssetsByOwner` |
 | **Token Safety Check** | Is this token safe to touch? Mint and freeze authority and Token-2022 powers (permanent delegate, transfer fees and hooks, pausing) read on-chain, holder concentration, real liquidity, pool age, buy/sell pressure and a live sell test. Tokens with a known issuer (USDC, USDT, PYUSD, LSTs, cbBTC) get context instead of a false alarm. | Coingecko token info, holders, pools; Solana RPC; Jupiter |
 | **Can I Sell?** | What would a sale of any size really return, and how big a sale can the market take? | Jupiter quotes ladder, Coingecko price |
@@ -40,7 +41,7 @@ Built from scratch for the Long Tail hackathon (Coingecko API × Superteam), Con
 
 ## How Coingecko API is used
 
-Coingecko is the data layer for all seventeen tools. The browser never sees the key: every call goes through `/api/cg`, which allowlists each path (`src/lib/cg-server.ts`), caches each route with its own TTL and rate-limits per IP.
+Coingecko is the data layer for all eighteen tools. The browser never sees the key: every call goes through `/api/cg`, which allowlists each path (`src/lib/cg-server.ts`), caches each route with its own TTL and rate-limits per IP.
 
 | Coingecko data | Endpoints | Used by |
 | --- | --- | --- |
@@ -57,8 +58,8 @@ Coingecko's numbers are cross-checked where it matters: Token Safety Check measu
 
 ## How Solana is used
 
-- **Reads:** mint and freeze authority and Token-2022 extensions straight from mint accounts; token accounts for Cleanup; pool accounts decoded for each pool's real fee (Orca Whirlpool, Raydium CLMM/CPMM, Meteora DLMM); SPL stake pool accounts decoded to measure each LST's yield epoch by epoch; DAS `getAssetsByOwner` for NFTs.
-- **Writes:** Wallet Cleanup builds close, burn, unwrap and Jupiter sell transactions. Every one is simulated before you sign, and you get back the account rent (about 0.002 SOL per account).
+- **Reads:** mint and freeze authority and Token-2022 extensions straight from mint accounts; token accounts for Cleanup and their delegates and close authorities for Token Approvals (a delegate's address is checked against the ed25519 curve to tell a private-key wallet from a program address); pool accounts decoded for each pool's real fee (Orca Whirlpool, Raydium CLMM/CPMM, Meteora DLMM); SPL stake pool accounts decoded to measure each LST's yield epoch by epoch; DAS `getAssetsByOwner` for NFTs.
+- **Writes:** Wallet Cleanup builds close, burn, unwrap and Jupiter sell transactions. Every one is simulated before you sign, and you get back the account rent (about 0.002 SOL per account). Token Approvals sends SPL `Revoke` for every selected approval in one transaction, also simulated first.
 - **Solana Pay:** Payment Request makes a Solana Pay QR priced in your local currency and confirms the payment on-chain by itself.
 - **Jupiter:** live sell quotes measure whether a token can really be sold, and at what loss. Cash Out Rate quotes the on-chain swap between SOL, USDC and USDT to find which coin to send to a local exchange.
 - **Security:** Address Poisoning compares the start and end of every address in a wallet's transfers to find look-alikes planted to catch your next copy-paste.
@@ -128,7 +129,7 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Verification
 
-Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 133 unit tests and CI on every push.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 144 unit tests and CI on every push.
 
 ## Known limits
 

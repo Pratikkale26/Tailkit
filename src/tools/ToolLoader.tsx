@@ -21,6 +21,7 @@ const TOOL_COMPONENTS: Record<string, ComponentType> = {
   "staking-yield": dynamic(() => import("./staking-yield/Tool"), { loading }),
   "solana-wrapped": dynamic(() => import("./solana-wrapped/Tool"), { loading }),
   "address-poisoning": dynamic(() => import("./address-poisoning/Tool"), { loading }),
+  "token-approvals": dynamic(() => import("./token-approvals/Tool"), { loading }),
   "nft-check": dynamic(() => import("./nft-check/Tool"), { loading }),
   pulse: dynamic(() => import("./pulse/Tool"), { loading }),
   "cash-out": dynamic(() => import("./cash-out/Tool"), { loading }),
