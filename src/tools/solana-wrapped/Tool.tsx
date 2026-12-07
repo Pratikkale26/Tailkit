@@ -3,8 +3,8 @@
 import Link from "next/link";
 import { useState } from "react";
 import { Download } from "lucide-react";
-import { WalletInput } from "@/components/WalletInput";
-import { Badge, ErrorState, LoadingRows, Panel, ShowData, Stat, Toggle, cx } from "@/components/ui";
+import { SAMPLE_WALLETS, WalletInput } from "@/components/WalletInput";
+import { Badge, CopyButton, ErrorState, LoadingRows, Panel, ShowData, Stat, Toggle, cx } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { cg, isSolAddress, short, usd } from "@/lib/cg";
 import { parseTransfers, type Transfer } from "@/lib/poison";
@@ -55,7 +55,7 @@ export default function SolanaWrapped() {
 
   return (
     <div className="flex flex-col gap-5">
-      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="Wrap my year" />
+      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="Wrap my year" sample={SAMPLE_WALLETS.trader} />
       {!wallet && <p className="text-sm text-ink-3">Your year on Solana: how active you were, what you moved most, your best and worst trades, the scams you dodged, and a card to share.</p>}
       {wallet && !valid && <ErrorState title="That isn't a Solana address" />}
       {error && <ErrorState title="Couldn't wrap this wallet's year" message={error} onRetry={retry} />}
@@ -209,7 +209,8 @@ function ShareCard({ w, wallet }: { w: Wrapped; wallet: string }) {
   });
   const img = `/api/wrapped-card?${q}`;
   const tweet = `My Solana ${w.year}: ${w.persona.title}. ${w.transfers.toLocaleString()} transfers, ${w.activeDays} active days${top ? `, top token ${top}` : ""}.\n\nGet yours, free:`;
-  const site = typeof window !== "undefined" ? `${window.location.origin}/tools/solana-wrapped` : "";
+  // The share page carries the card's numbers, so the link unfurls into this card on X.
+  const share = typeof window !== "undefined" ? `${window.location.origin}/wrapped?${q}` : "";
 
   return (
     <Panel
@@ -228,15 +229,16 @@ function ShareCard({ w, wallet }: { w: Wrapped; wallet: string }) {
             <Download className="size-4" aria-hidden /> Download card
           </a>
           <a
-            href={`https://x.com/intent/post?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(site)}`}
+            href={`https://x.com/intent/post?text=${encodeURIComponent(tweet)}&url=${encodeURIComponent(share)}`}
             target="_blank"
             rel="noreferrer"
             className="lift inline-flex h-11 items-center gap-2 rounded-lg border-2 border-edge bg-ink px-4 text-sm font-semibold text-paper shadow-hard-sm"
           >
             Post on X
           </a>
+          <CopyButton text={share} label="Copy link" className="h-11 rounded-lg border-2 border-edge bg-surface px-4 text-sm font-semibold text-ink shadow-hard-sm hover:bg-sunken" />
         </div>
-        <p className="text-[12px] text-ink-3">Download the card, then attach it to your post. Your wallet address stays off the card unless you switch it on.</p>
+        <p className="text-[12px] text-ink-3">The link in your post shows this card on X. Your wallet address stays off the card unless you switch it on.</p>
       </div>
     </Panel>
   );

@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { ShieldAlert } from "lucide-react";
-import { WalletInput } from "@/components/WalletInput";
+import { SAMPLE_WALLETS, WalletInput } from "@/components/WalletInput";
 import { Answer, Badge, ErrorState, ExternalLink, LoadingRows, Notice, Panel, ShareButton, ShowData, Stat } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { cg, isSolAddress } from "@/lib/cg";
@@ -48,7 +48,7 @@ export default function AddressPoisoning() {
 
   return (
     <div className="flex flex-col gap-5">
-      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="Check" />
+      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="Check" sample={SAMPLE_WALLETS.trader} />
       {!wallet && (
         <p className="text-sm text-ink-3">
           Checks the last {DAYS} days of transfers for look-alike addresses: fakes made to match the first and last characters of an address you really use.

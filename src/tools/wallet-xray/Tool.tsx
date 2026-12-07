@@ -1,6 +1,6 @@
 "use client";
 
-import { WalletInput } from "@/components/WalletInput";
+import { SAMPLE_WALLETS, WalletInput } from "@/components/WalletInput";
 import { ErrorState, LoadingRows, ShareButton, ShowData, Tabs } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { isSolAddress } from "@/lib/cg";
@@ -56,7 +56,7 @@ export default function WalletXray() {
 
   return (
     <div className="flex flex-col gap-6">
-      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="X-Ray" />
+      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="X-Ray" sample={SAMPLE_WALLETS.trader} />
       {wallet && !valid && <ErrorState title="That isn't a Solana address" />}
       {loading && (
         <div className="flex flex-col gap-3">

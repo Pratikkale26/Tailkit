@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { AlertOctagon, Layers } from "lucide-react";
-import { WalletInput } from "@/components/WalletInput";
+import { SAMPLE_WALLETS, WalletInput } from "@/components/WalletInput";
 import { Answer, Badge, ErrorState, ExternalLink, LoadingRows, Notice, Panel, ShareButton, ShowData, Stat, cx } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
 import { cg, isSolAddress, num, pct, usd } from "@/lib/cg";
@@ -67,7 +67,7 @@ export default function NftCheck() {
 
   return (
     <div className="flex flex-col gap-5">
-      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="Check NFTs" />
+      <WalletInput key={wallet} value={wallet} onSubmit={setWallet} cta="Check NFTs" sample={SAMPLE_WALLETS.collector} />
       {wallet && !valid && <ErrorState title="That isn't a Solana address" />}
       {error && <ErrorState title="Couldn't load this wallet's NFTs" message={error} onRetry={retry} />}
       {loading && <LoadingRows rows={6} />}

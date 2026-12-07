@@ -7,8 +7,16 @@ import { ArrowRight, Wallet } from "lucide-react";
 import { Button } from "./ui";
 import { isSolAddress, short } from "@/lib/cg";
 
-/** Paste any wallet address, or use the connected one. */
-export function WalletInput({ value, onSubmit, cta = "Scan" }: { value: string; onSubmit: (addr: string) => void; cta?: string }) {
+/** Public wallets that show each tool doing something, so nobody is stuck at an empty box. */
+export const SAMPLE_WALLETS = {
+  trader: { label: "an active trader", address: "DQ1hRWB9vxw26eTMkQqxDohskhzqhNER8twP21bfQcH2" },
+  collector: { label: "an NFT collector", address: "CxBhuJwhVgNMc7yjnRx3XFAsTnnbYDc2bhAGSaLBjNqZ" },
+} as const;
+
+type Sample = (typeof SAMPLE_WALLETS)[keyof typeof SAMPLE_WALLETS];
+
+/** Paste any wallet address, use the connected one, or try a sample. */
+export function WalletInput({ value, onSubmit, cta = "Scan", sample }: { value: string; onSubmit: (addr: string) => void; cta?: string; sample?: Sample }) {
   const { publicKey } = useWallet();
   const { setVisible } = useWalletModal();
   const [text, setText] = useState(value);
@@ -63,6 +71,21 @@ export function WalletInput({ value, onSubmit, cta = "Scan" }: { value: string; 
             or
             <button type="button" onClick={() => setVisible(true)} className="font-medium text-ink-2 underline decoration-line-strong underline-offset-2 hover:text-ink">
               connect your wallet
+            </button>
+          </>
+        )}
+        {sample && !value && (
+          <>
+            <span aria-hidden>·</span>
+            <button
+              type="button"
+              onClick={() => {
+                setText(sample.address);
+                submit(sample.address);
+              }}
+              className="inline-flex items-center rounded-md border-[1.5px] border-line-strong bg-surface px-2 py-0.5 text-ink-2 hover:border-edge hover:bg-brand hover:text-brand-ink"
+            >
+              Try {sample.label}&apos;s wallet
             </button>
           </>
         )}
