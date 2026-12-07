@@ -163,7 +163,14 @@ export function LossReportTab({ d, exits }: { d: XrayData; exits: { data?: Map<s
                           </div>
                         </div>
                       </td>
-                      <td className="num py-2.5 pl-4 text-right">{r.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}</td>
+                      <td className="num py-2.5 pl-4 text-right">
+                        {r.amount.toLocaleString(undefined, { maximumFractionDigits: 2 })}
+                        {r.uncostedAmount > 0 && (
+                          <p className="text-[11px] text-ink-3" title="Received without a purchase on record (airdrop or transfer), so it has no cost basis here.">
+                            +{r.uncostedAmount.toLocaleString(undefined, { maximumFractionDigits: 2 })} not bought
+                          </p>
+                        )}
+                      </td>
                       <td className="num py-2.5 pl-4 text-right">{m(r.costBasisUsd ?? 0)}</td>
                       <td className="num py-2.5 pl-4 text-right">{m(r.valueUsd)}</td>
                       <td className="num py-2.5 pl-4 text-right text-danger">{m(r.unrealizedUsd ?? 0)}</td>

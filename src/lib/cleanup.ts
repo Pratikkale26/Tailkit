@@ -84,14 +84,19 @@ export function classify(acct: TokenAccount, p: Pricing | undefined, dustUsd: nu
         reason: `No dollar price right now, but it sells for about ${saleSol.toFixed(6)} SOL. Burning is off because it has value.`,
         defaultAction: "skip",
       };
-    } else {
+    } else if (sale) {
+      // Measured: no route at all, or a sale worth less than its fee.
       return {
         ...base,
         kind: "unpriced",
         canBurn: true,
-        reason: sale && !sale.ok ? "No price and no route to sell it: almost certainly worthless." : "Coingecko has no price for this token. It's usually worthless, but check before burning.",
+        reason: sale.ok ? "No price, and a sale would return less than the transaction fee. Burning is the cheaper way to close it." : "No price and no route to sell it: almost certainly worthless.",
         defaultAction: "burn",
       };
+    } else {
+      // Never checked (too many tokens to quote, or the quote request failed): its value is unknown,
+      // so it can't be burned. Only a live quote unlocks burning.
+      return { ...base, kind: "unpriced", canBurn: false, reason: "No price, and we couldn't check whether it sells. Left alone; scan again to check it.", defaultAction: "skip" };
     }
   }
 

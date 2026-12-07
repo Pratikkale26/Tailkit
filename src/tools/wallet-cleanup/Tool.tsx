@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { PublicKey } from "@solana/web3.js";
 import { useConnection, useWallet } from "@solana/wallet-adapter-react";
-import { WalletInput } from "@/components/WalletInput";
+import { SAMPLE_WALLETS, WalletInput } from "@/components/WalletInput";
 import { WalletButton } from "@/components/WalletButton";
 import { ErrorState, LoadingRows, Notice } from "@/components/ui";
 import { useFetch, useQueryState } from "@/lib/hooks";
@@ -37,6 +37,8 @@ async function quoteSales(accounts: TokenAccount[], pricing: Map<string, Pricing
       const v = pricing?.get(a.mint)?.valueUsd;
       return v == null || v <= BURN_HARD_CAP_USD;
     })
+    // Unpriced tokens first: without a quote they can't be sold or burned at all.
+    .sort((a, b) => Number(pricing?.get(a.mint)?.valueUsd != null) - Number(pricing?.get(b.mint)?.valueUsd != null))
     .slice(0, MAX_QUOTES);
   const results = await mapLimit(candidates, 4, (a) => getQuote(a.mint, a.amountRaw, { slippageBps: 300 }));
   const sales = new Map<string, SaleQuote>();
@@ -112,7 +114,7 @@ export default function WalletCleanup() {
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start">
             <WalletButton size="md" />
             <div className="flex-1">
-              <WalletInput value="" onSubmit={setParam} cta="Preview" />
+              <WalletInput value="" onSubmit={setParam} cta="Preview" sample={SAMPLE_WALLETS.trader} />
             </div>
           </div>
           <HowItWorks />

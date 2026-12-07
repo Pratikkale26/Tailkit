@@ -75,7 +75,7 @@ Cleanup can burn tokens, so it is built defensively:
 - Each account is classified as empty, dust, unpriced, wrapped SOL, valuable, NFT or blocked. Only empty, dust, unpriced and wrapped-SOL rows can be acted on.
 - You choose every row and its action (close, burn, sell or unwrap). You can protect any token so it is never touched.
 - `assertSafe` runs on every row right before instructions are built. It refuses to close a non-empty account, to burn anything worth more than $5 or anything with a real market, or to run an action the row doesn't allow.
-- A token is valued at the higher of Coingecko's price and a live sale quote, so a stale low price can't unlock burning. A unit test checks 840 combinations to make sure every action offered passes `assertSafe`.
+- A token is valued at the higher of Coingecko's price and a live sale quote, so a stale low price can't unlock burning. A token with no price can only be burned after Jupiter confirms it has no route or a fee-sized sale; if the check didn't run, the row is left alone. A unit test checks 840 combinations to make sure every action offered passes `assertSafe`.
 - Every transaction is simulated before you sign it, and the receipt only counts rent from closes that actually confirmed.
 
 ## Run it
@@ -126,10 +126,15 @@ CI runs all four on every push and pull request (`.github/workflows/ci.yml`).
 
 ## Verification
 
-Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 115 unit tests and CI on every push.
+Claims in this project are checked against Solana mainnet with live quotes and transaction simulations, plus 124 unit tests and CI on every push.
 
 ## Known limits
 
 - The loss report's realised figures are all-time. Coingecko's wallet P&L has no date filter, so a per-tax-year split would need a swap-history parser with historical prices.
 - The rate limiter is in-memory, so the limit applies per server instance.
 - Tailkit is not tax or financial advice. Check reports with an accountant.
+- The loss report only counts tokens you bought. Airdrops and transfers in have no purchase price on record, so they're listed as "not bought" and left out of the loss.
+
+## License
+
+[MIT](LICENSE)

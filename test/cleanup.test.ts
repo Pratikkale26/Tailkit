@@ -42,6 +42,17 @@ describe("classify", () => {
     expect(r.kind).toBe("wsol");
     expect(allowedActions(r)).toEqual(["unwrap", "skip"]);
   });
+  it("never offers to burn an unpriced token whose sale was never checked", () => {
+    const r = classify(acct(), undefined, 1);
+    expect(r.canBurn).toBe(false);
+    expect(r.defaultAction).toBe("skip");
+    expect(allowedActions(r)).toEqual(["skip"]);
+    expect(() => assertSafe(r, "burn")).toThrow(/Refusing/);
+  });
+  it("burns an unpriced token only once Jupiter proves it has no route or a fee-sized sale", () => {
+    expect(classify(acct(), undefined, 1, { ok: false, error: "No route" }, 150).defaultAction).toBe("burn");
+    expect(classify(acct(), undefined, 1, { ok: true, lamports: 1_000 }, 150).defaultAction).toBe("burn");
+  });
   it("sells dust that a live quote proves can be sold", () => {
     const r = classify(acct(), price(0.3, 500), 1, { ok: true, lamports: 5_000_000 }, 150);
     expect(r.canSell).toBe(true);

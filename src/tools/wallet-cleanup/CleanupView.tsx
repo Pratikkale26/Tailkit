@@ -146,7 +146,7 @@ export function CleanupView({ address, scan, canAct, onRescan }: { address: stri
         {rows.length === 0
           ? "This wallet has no token accounts. Nothing to clean."
           : recoverable > 0
-            ? `${sol(recoverable)}${solUsd ? ` (${toUsd(recoverable)})` : ""} can come back from ${rows.filter((r) => allowedActions(r).length > 1).length} accounts.`
+            ? `${sol(recoverable)}${solUsd ? ` (${toUsd(recoverable)})` : ""} can come back from ${((n) => `${n} account${n === 1 ? "" : "s"}`)(rows.filter((r) => allowedActions(r).length > 1).length)}.`
             : "Nothing to recover: every account holds something worth keeping."}
       </Answer>
 

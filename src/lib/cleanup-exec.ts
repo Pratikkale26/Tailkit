@@ -117,7 +117,15 @@ export async function executePlan(opts: {
     }
     if (ready.length) {
       emit(`Approve ${ready.length} transaction${ready.length > 1 ? "s" : ""} in your wallet…`);
-      const signed = await signMany(wallet, ready.map((r) => r.tx));
+      let signed: VersionedTransaction[] = [];
+      try {
+        signed = await signMany(wallet, ready.map((r) => r.tx));
+      } catch (e) {
+        // Nothing sent yet: let the caller report "nothing was sent". After a sale went out,
+        // the receipt must still show it, so mark these rows as declined and carry on.
+        if (!soldOk.size && !Object.values(statuses).some((s) => s.signature)) throw e;
+        for (const r of ready) for (const k of r.keys) statuses[k] = { ...statuses[k], state: "failed", error: msg(e) };
+      }
       for (let i = 0; i < signed.length; i++) {
         const { keys } = ready[i];
         emit(`Sending transaction ${i + 1} of ${signed.length}…`);
@@ -134,8 +142,9 @@ export async function executePlan(opts: {
     }
   }
 
-  // A sold token whose close failed still counts as sold.
-  for (const k of soldOk) if (statuses[k].state === "working") statuses[k] = { ...statuses[k], state: "done" };
+  // A sold token counts as sold even if closing its account afterwards failed or was declined;
+  // `closed` stays unset, so the receipt counts the sale but not the rent.
+  for (const k of soldOk) if (statuses[k].state !== "done") statuses[k] = { ...statuses[k], state: "done", error: undefined };
   emit("Finished");
   return statuses;
 }

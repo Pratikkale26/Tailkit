@@ -69,7 +69,10 @@ export type LossRow = {
   mint: string;
   symbol: string;
   name: string;
+  /** Tokens covered by the basis: bought and still held. */
   amount: number;
+  /** Tokens held beyond what was bought (airdrops, transfers in): not in the basis or the value. */
+  uncostedAmount: number;
   avgCostUsd: number | null; // null = no purchase on record (airdrop / transfer in)
   costBasisUsd: number | null;
   valueUsd: number;
@@ -97,13 +100,19 @@ export function buildLossRows(holdings: Holding[], pnl: TokenPnl[]): LossRow[] {
     if (h.native || h.balance <= 0 || STABLECOINS.has(h.mint)) continue;
     const p = byMint.get(h.mint);
     const avg = p && p.boughtUsd > 0 && p.avgBuyUsd > 0 ? p.avgBuyUsd : null;
-    const value = h.valueUsd ?? 0;
-    const basis = avg == null ? null : avg * h.balance;
+    // Only tokens actually bought and not yet sold have a purchase price. Anything beyond that
+    // (airdrops, transfers in) has no basis on record, so it's left out instead of priced as bought.
+    const bought = p && p.boughtAmount > 0 ? Math.max(0, p.boughtAmount - p.soldAmount) : h.balance;
+    const amount = avg == null ? h.balance : Math.min(h.balance, bought);
+    const value = (h.valueUsd ?? 0) * (h.balance > 0 ? amount / h.balance : 0);
+    const basis = avg == null ? null : avg * amount;
+    if (avg != null && amount <= 0) continue; // everything bought was sold; what's left came in for free
     rows.push({
       mint: h.mint,
       symbol: h.symbol,
       name: h.name,
-      amount: h.balance,
+      amount,
+      uncostedAmount: avg == null ? h.balance : h.balance - amount,
       avgCostUsd: avg,
       costBasisUsd: basis,
       valueUsd: value,
